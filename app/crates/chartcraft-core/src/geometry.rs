@@ -6,7 +6,7 @@
 use crate::model::{
     rotate_point, Anchor, Connector, Endpoint, Node, Page, Point, Rect, Routing, Style,
 };
-use crate::shapes_extra::{natural_aspect, resize_rule, ResizeRule};
+use crate::shapes_extra::{natural_size, resize_rule, ResizeRule};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PartRole {
@@ -136,25 +136,36 @@ fn arc_points(
 /// keep the node itself proportional; this protects older files and direct
 /// document edits from turning a pictorial symbol inside out.
 fn fit_intrinsic_rect(kind: &str, r: Rect) -> Rect {
-    if resize_rule(kind) != ResizeRule::Aspect {
-        return r;
-    }
-    let Some(aspect) = natural_aspect(kind) else {
-        return r;
-    };
     if r.w <= 0.0 || r.h <= 0.0 {
         return r;
     }
-    let current = r.w / r.h;
-    if (current - aspect).abs() < 1e-6 {
+    let Some((natural_w, natural_h)) = natural_size(kind) else {
         return r;
-    }
-    if current > aspect {
-        let w = r.h * aspect;
-        Rect::new(r.x + (r.w - w) / 2.0, r.y, w, r.h)
-    } else {
-        let h = r.w / aspect;
-        Rect::new(r.x, r.y + (r.h - h) / 2.0, r.w, h)
+    };
+    match resize_rule(kind) {
+        ResizeRule::Free => r,
+        ResizeRule::Aspect => {
+            let aspect = natural_w / natural_h;
+            let current = r.w / r.h;
+            if (current - aspect).abs() < 1e-6 {
+                return r;
+            }
+            if current > aspect {
+                let w = r.h * aspect;
+                Rect::new(r.x + (r.w - w) / 2.0, r.y, w, r.h)
+            } else {
+                let h = r.w / aspect;
+                Rect::new(r.x, r.y + (r.h - h) / 2.0, r.w, h)
+            }
+        }
+        ResizeRule::Horizontal => {
+            let h = natural_h.min(r.h).max(1.0);
+            Rect::new(r.x, r.y + (r.h - h) / 2.0, r.w, h)
+        }
+        ResizeRule::Vertical => {
+            let w = natural_w.min(r.w).max(1.0);
+            Rect::new(r.x + (r.w - w) / 2.0, r.y, w, r.h)
+        }
     }
 }
 
@@ -1378,7 +1389,18 @@ mod tests {
     fn parametric_shapes_still_fill_their_box() {
         let r = Rect::new(0.0, 0.0, 800.0, 100.0);
         assert_eq!(fit_intrinsic_rect("rectangle", r), r);
-        assert_eq!(fit_intrinsic_rect("wire_input", Rect::new(0.0, 0.0, 200.0, 44.0)), Rect::new(0.0, 0.0, 200.0, 44.0));
+        assert_eq!(
+            fit_intrinsic_rect("wire_input", Rect::new(0.0, 0.0, 200.0, 44.0)),
+            Rect::new(0.0, 0.0, 200.0, 44.0)
+        );
+    }
+
+    #[test]
+    fn fixed_axis_shapes_keep_their_cross_axis_size() {
+        let input = fit_intrinsic_rect("wire_input", Rect::new(0.0, 0.0, 300.0, 200.0));
+        assert_eq!(input, Rect::new(0.0, 78.0, 300.0, 44.0));
+        let lifeline = fit_intrinsic_rect("seq_lifeline", Rect::new(0.0, 0.0, 200.0, 260.0));
+        assert_eq!(lifeline, Rect::new(96.0, 0.0, 8.0, 260.0));
     }
 
     #[test]
