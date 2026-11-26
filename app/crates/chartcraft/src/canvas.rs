@@ -17,6 +17,7 @@ use chartcraft_core::model::{
     Anchor, Arrow, Connector, Document, Endpoint, Fill, Node, NodeKind, Page, Point,
     Rect as WRect, Routing, Style, TextAlign, VAlign,
 };
+use chartcraft_core::shapes_extra::{natural_aspect, resize_rule, ResizeRule};
 
 use crate::app::{Drag, Guide, Handle, ChartCraftApp, TextEditor, Tool};
 use crate::icons::{self, Icon};
@@ -701,14 +702,32 @@ impl ChartCraftApp {
                     }
                     r.h = 8.0;
                 }
-                let sx = if start_rect.w > 0.01 { r.w / start_rect.w } else { 1.0 };
-                let sy = if start_rect.h > 0.01 { r.h / start_rect.h } else { 1.0 };
-                for (id, orig) in originals {
-                    if let Some(node) = self.doc.node_mut(id) {
-                        node.x = r.x + (orig.x - start_rect.x) * sx;
-                        node.y = r.y + (orig.y - start_rect.y) * sy;
-                        node.w = (orig.w * sx).max(4.0);
-                        node.h = (orig.h * sy).max(4.0);
+                let single_kind = if originals.len() == 1 {
+                    self.doc
+                        .node(&originals[0].0)
+                        .and_then(|node| node.shape_kind())
+                        .map(str::to_string)
+                } else {
+                    None
+                };
+                if let Some(kind) = single_kind {
+                    let constrained = constrained_single_resize(&kind, *start_rect, r, *handle);
+                    if let Some(node) = self.doc.node_mut(&originals[0].0) {
+                        node.x = constrained.x;
+                        node.y = constrained.y;
+                        node.w = constrained.w;
+                        node.h = constrained.h;
+                    }
+                } else {
+                    let sx = if start_rect.w > 0.01 { r.w / start_rect.w } else { 1.0 };
+                    let sy = if start_rect.h > 0.01 { r.h / start_rect.h } else { 1.0 };
+                    for (id, orig) in originals {
+                        if let Some(node) = self.doc.node_mut(id) {
+                            node.x = r.x + (orig.x - start_rect.x) * sx;
+                            node.y = r.y + (orig.y - start_rect.y) * sy;
+                            node.w = (orig.w * sx).max(4.0);
+                            node.h = (orig.h * sy).max(4.0);
+                        }
                     }
                 }
                 self.dirty = true;
@@ -2396,6 +2415,64 @@ fn pick_ruler_step(zoom: f32) -> f64 {
         }
     }
     2000.0
+}
+
+/// Place a constrained size against the handle's opposite edge/corner.
+fn anchored_resize(start: WRect, handle: Handle, w: f64, h: f64) -> WRect {
+    let x = match handle {
+        Handle::W | Handle::Nw | Handle::Sw => start.x + start.w - w,
+        Handle::E | Handle::Ne | Handle::Se => start.x,
+        _ => start.x + (start.w - w) / 2.0,
+    };
+    let y = match handle {
+        Handle::N | Handle::Ne | Handle::Nw => start.y + start.h - h,
+        Handle::S | Handle::Se | Handle::Sw => start.y,
+        _ => start.y + (start.h - h) / 2.0,
+    };
+    WRect::new(x, y, w, h)
+}
+
+/// Resize one symbol without letting a locked axis distort its drawing.
+fn constrained_single_resize(kind: &str, start: WRect, raw: WRect, handle: Handle) -> WRect {
+    let rule = resize_rule(kind);
+    if rule == ResizeRule::Free {
+        return raw;
+    }
+    let width_scale = if start.w > 0.01 { (raw.w / start.w).max(0.01) } else { 1.0 };
+    let height_scale = if start.h > 0.01 { (raw.h / start.h).max(0.01) } else { 1.0 };
+    let (w, h) = match rule {
+        ResizeRule::Free => return raw,
+        ResizeRule::Aspect => {
+            let aspect = natural_aspect(kind).unwrap_or_else(|| {
+                if start.h > 0.01 { start.w / start.h } else { 1.0 }
+            });
+            let use_height = matches!(handle, Handle::N | Handle::S)
+                || (matches!(
+                    handle,
+                    Handle::Ne | Handle::Se | Handle::Sw | Handle::Nw
+                ) && height_scale > width_scale);
+            if use_height {
+                let h = (start.h * height_scale).max(4.0);
+                (h * aspect, h)
+            } else {
+                let w = (start.w * width_scale).max(4.0);
+                (w, w / aspect)
+            }
+        }
+        ResizeRule::Horizontal => {
+            if matches!(handle, Handle::N | Handle::S) {
+                return start;
+            }
+            ((start.w * width_scale).max(4.0), start.h)
+        }
+        ResizeRule::Vertical => {
+            if matches!(handle, Handle::E | Handle::W) {
+                return start;
+            }
+            (start.w, (start.h * height_scale).max(4.0))
+        }
+    };
+    anchored_resize(start, handle, w, h)
 }
 
 fn resize_cursor(h: Handle) -> egui::CursorIcon {

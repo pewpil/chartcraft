@@ -6,6 +6,7 @@
 use crate::model::{
     rotate_point, Anchor, Connector, Endpoint, Node, Page, Point, Rect, Routing, Style,
 };
+use crate::shapes_extra::{natural_aspect, resize_rule, ResizeRule};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PartRole {
@@ -131,8 +132,35 @@ fn arc_points(
         .collect()
 }
 
+/// Centre a fixed-ratio glyph inside its node box. New placements and resizes
+/// keep the node itself proportional; this protects older files and direct
+/// document edits from turning a pictorial symbol inside out.
+fn fit_intrinsic_rect(kind: &str, r: Rect) -> Rect {
+    if resize_rule(kind) != ResizeRule::Aspect {
+        return r;
+    }
+    let Some(aspect) = natural_aspect(kind) else {
+        return r;
+    };
+    if r.w <= 0.0 || r.h <= 0.0 {
+        return r;
+    }
+    let current = r.w / r.h;
+    if (current - aspect).abs() < 1e-6 {
+        return r;
+    }
+    if current > aspect {
+        let w = r.h * aspect;
+        Rect::new(r.x + (r.w - w) / 2.0, r.y, w, r.h)
+    } else {
+        let h = r.w / aspect;
+        Rect::new(r.x, r.y + (r.h - h) / 2.0, r.w, h)
+    }
+}
+
 /// The outline and decorative details for a shape kind.
 pub fn shape_geometry(kind: &str, r: Rect, style: &Style) -> ShapeGeometry {
+    let r = fit_intrinsic_rect(kind, r);
     let mut g = ShapeGeometry::default();
     let mut text: Option<Rect> = Some(r.inset(10.0));
     let radius = style.radius.max(0.0).min(r.w.min(r.h) / 2.0);
@@ -1331,4 +1359,41 @@ pub fn unrotate_bounds(node: &Node) -> Rect {
         .corners()
         .map(|pt| rotate_point(pt, c, -node.rotation));
     Rect::from_points(&corners)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::Style;
+
+    #[test]
+    fn fixed_ratio_glyphs_are_centred_inside_extreme_boxes() {
+        let r = fit_intrinsic_rect("uml_actor", Rect::new(0.0, 0.0, 800.0, 100.0));
+        assert!((r.w / r.h - 80.0 / 130.0).abs() < 1e-9);
+        assert!((r.h - 100.0).abs() < 1e-9);
+        assert!(r.x > 0.0 && r.right() < 800.0);
+    }
+
+    #[test]
+    fn parametric_shapes_still_fill_their_box() {
+        let r = Rect::new(0.0, 0.0, 800.0, 100.0);
+        assert_eq!(fit_intrinsic_rect("rectangle", r), r);
+        assert_eq!(fit_intrinsic_rect("wire_input", Rect::new(0.0, 0.0, 200.0, 44.0)), Rect::new(0.0, 0.0, 200.0, 44.0));
+    }
+
+    #[test]
+    fn actor_geometry_keeps_arms_below_the_neck_in_a_wide_box() {
+        let g = shape_geometry("uml_actor", Rect::new(0.0, 0.0, 800.0, 100.0), &Style::default());
+        let head = g.parts.iter().find_map(|part| match &part.geom {
+            PartGeom::Ellipse { rect } => Some(*rect),
+            _ => None,
+        }).expect("actor head");
+        let body = g.parts.iter().find_map(|part| match &part.geom {
+            PartGeom::Polyline { points } if points.len() == 2 && (points[0].x - points[1].x).abs() < 1.0 => {
+                Some((points[0], points[1]))
+            }
+            _ => None,
+        }).expect("actor body");
+        assert!(body.0.y >= head.bottom() - 1e-6);
+    }
 }

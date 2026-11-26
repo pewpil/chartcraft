@@ -1824,42 +1824,51 @@ pub fn shape_geometry_extra(kind: &str, r: Rect, style: &Style) -> Option<ShapeG
         // -------------------------------------------------------------------
         "seq_actor" => {
             let cx = r.center().x;
-            let d = (r.w.min(r.h) * 0.30).clamp(10.0, 20.0);
-            let head = Rect::new(cx - d / 2.0, r.y + 8.0, d, d);
+            let label_h = 20.0_f64.min(r.h * 0.30);
+            let label_top = r.bottom() - label_h;
+            let d = (r.w.min(r.h) * 0.28).clamp(9.0, 20.0);
+            let head = Rect::new(cx - d / 2.0, r.y + 6.0, d, d);
             ellipse_part(&mut g, PartRole::Detail, head);
-            let shoulders = r.y + 8.0 + d;
-            let body_bottom = r.bottom() - 24.0;
+            let shoulders = head.bottom();
+            let feet = (label_top - 4.0).max(shoulders + 4.0);
+            let body_bottom = (shoulders + (feet - shoulders) * 0.58).min(feet - 2.0);
             line_part(
                 &mut g,
                 PartRole::Detail,
                 p(cx, shoulders),
                 p(cx, body_bottom),
             );
+            let arm_y = shoulders + (body_bottom - shoulders) * 0.38;
             line_part(
                 &mut g,
                 PartRole::Detail,
-                p(cx - r.w * 0.26, shoulders + (body_bottom - shoulders) * 0.38),
-                p(cx + r.w * 0.26, shoulders + (body_bottom - shoulders) * 0.38),
+                p(cx - r.w * 0.26, arm_y),
+                p(cx + r.w * 0.26, arm_y),
             );
             line_part(
                 &mut g,
                 PartRole::Detail,
                 p(cx, body_bottom),
-                p(cx - r.w * 0.22, body_bottom - 12.0),
+                p(cx - r.w * 0.22, feet),
             );
             line_part(
                 &mut g,
                 PartRole::Detail,
                 p(cx, body_bottom),
-                p(cx + r.w * 0.22, body_bottom - 12.0),
+                p(cx + r.w * 0.22, feet),
             );
             rect_part(
                 &mut g,
                 PartRole::Tint,
-                Rect::new(r.x, r.bottom() - 20.0, r.w, 20.0),
+                Rect::new(r.x, label_top, r.w, label_h),
                 3.0,
             );
-            text = Some(text_region(r, r.h - 20.0, 0.0, 4.0));
+            text = Some(Rect::new(
+                r.x + 4.0,
+                label_top + 2.0,
+                (r.w - 8.0).max(1.0),
+                (label_h - 4.0).max(1.0),
+            ));
         }
         "seq_lifeline" => {
             let box_h = 20.0_f64.min(r.h * 0.30);

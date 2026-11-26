@@ -725,6 +725,163 @@ pub fn shapes_in_including_extra(category: &str) -> Vec<&'static ShapeDef> {
     out
 }
 
+// ---------------------------------------------------------------------------
+// Resize constraints
+// ---------------------------------------------------------------------------
+
+/// How a shape may be resized.
+///
+/// The reference product's custom-shape format exposes the same three
+/// constraints through its `locked` list (`aspectRatio`, `horizontalResize`,
+/// `verticalResize`). Use them for symbols whose parts are arranged relative to
+/// one another, so an unusual width or height cannot turn the drawing inside out.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ResizeRule {
+    /// The outer outline is parametric and fills whatever rectangle it gets.
+    Free,
+    /// The whole glyph keeps its designed width:height ratio.
+    Aspect,
+    /// The height is fixed; the width may change.
+    Horizontal,
+    /// The width is fixed; the height may change.
+    Vertical,
+}
+
+/// The designed size of a shape, before placement.
+pub fn natural_size(kind: &str) -> Option<(f64, f64)> {
+    shape_def_including_extra(kind).map(|d| (d.w.max(1.0), d.h.max(1.0)))
+}
+
+/// The designed width:height ratio of a shape.
+pub fn natural_aspect(kind: &str) -> Option<f64> {
+    natural_size(kind).map(|(w, h)| w / h)
+}
+
+/// Which dimensions a shape's drawing can safely absorb.
+pub fn resize_rule(kind: &str) -> ResizeRule {
+    match kind {
+        // Pictorial symbols: the head, body, ports or leaves are laid out
+        // relative to each other and must keep their proportions.
+        "uml_actor" | "net_user" | "seq_actor" | "c4_person" | "net_server"
+        | "net_router" | "net_firewall" | "net_laptop" | "net_switch" | "net_printer"
+        | "net_wireless_ap" | "net_vpn" | "net_load_balancer" | "net_pdu"
+        | "net_storage" | "floor_plant" | "gantt_milestone" | "check" | "circle"
+        | "connector_circle" | "off_page_connector" | "sticky_dot" | "ui_avatar"
+        | "ui_toggle" | "wire_toggle" | "wire_phone" | "wire_tablet" | "uml_initial"
+        | "uml_final" | "uml_initial_node" | "uml_final_node" | "venn_circle" => {
+            ResizeRule::Aspect
+        }
+
+        // Bars, strips and connector-like symbols: keep their height while the
+        // length/width changes.
+        "line" | "arrow" | "double_arrow" | "dashed_line" | "bpmn_sequence_flow"
+        | "bpmn_message_flow" | "uml_message" | "uml_fork" | "uml_join"
+        | "seq_message" | "gantt_task" | "gantt_dependency" | "net_patch_panel"
+        | "wire_button" | "wire_input" | "wire_checkbox" | "wire_radio"
+        | "wire_dropdown" | "wire_nav" | "ui_button" | "ui_input" | "ui_search"
+        | "ui_tabs" | "ui_breadcrumb" | "ui_progress" | "ui_nav_bar" | "ui_footer"
+        | "wire_tabs" | "wire_breadcrumb" | "wire_progress" | "wire_footer"
+        | "floor_door" | "floor_window" => ResizeRule::Horizontal,
+
+        // Vertical strips: the width stays put while the height changes.
+        "seq_lifeline" | "uml_activation" | "net_rack" => ResizeRule::Vertical,
+
+        // BPMN event and gateway vocabulary is deliberately circular/square.
+        _ if kind.starts_with("bpmn_")
+            && (kind.ends_with("_event") || kind.ends_with("_gateway")) =>
+        {
+            ResizeRule::Aspect
+        }
+        _ => ResizeRule::Free,
+    }
+}
+
+const MIN_SHAPE_SIDE: f64 = 4.0;
+
+fn with_minimum(w: f64, h: f64) -> (f64, f64) {
+    let w = w.max(1.0);
+    let h = h.max(1.0);
+    let scale = (MIN_SHAPE_SIDE / w).max(MIN_SHAPE_SIDE / h).max(1.0);
+    (w * scale, h * scale)
+}
+
+/// Fit a requested width and height inside the shape's fixed proportions.
+fn fit_aspect_inside(w: f64, h: f64, aspect: f64) -> (f64, f64) {
+    let w = w.max(1.0);
+    let h = h.max(1.0);
+    if w / h > aspect {
+        (h * aspect, h)
+    } else {
+        (w, w / aspect)
+    }
+}
+
+/// Resolve the size of a newly added shape.
+///
+/// When both dimensions are explicit, an aspect-locked symbol is contained by
+/// the requested box (the smaller dimension wins). When only one dimension is
+/// given, that dimension is preserved and the other is derived, which matches
+/// how the width/height fields behave.
+pub fn fit_added_size(
+    kind: &str,
+    requested_w: Option<f64>,
+    requested_h: Option<f64>,
+) -> (f64, f64) {
+    let (natural_w, natural_h) = natural_size(kind).unwrap_or((160.0, 90.0));
+    let aspect = natural_w / natural_h;
+    let (w, h) = match resize_rule(kind) {
+        ResizeRule::Free => (
+            requested_w.unwrap_or(natural_w),
+            requested_h.unwrap_or(natural_h),
+        ),
+        ResizeRule::Aspect => match (requested_w, requested_h) {
+            (Some(w), Some(h)) => fit_aspect_inside(w, h, aspect),
+            (Some(w), None) => (w, w / aspect),
+            (None, Some(h)) => (h * aspect, h),
+            (None, None) => (natural_w, natural_h),
+        },
+        ResizeRule::Horizontal => (requested_w.unwrap_or(natural_w), natural_h),
+        ResizeRule::Vertical => (natural_w, requested_h.unwrap_or(natural_h)),
+    };
+    with_minimum(w, h)
+}
+
+/// Resolve a resize against a shape's current size.
+///
+/// Only the dimensions present in `requested_w`/`requested_h` are considered.
+/// An aspect-locked shape derives the other dimension from the one being
+/// edited; a fixed-height or fixed-width symbol ignores the locked axis.
+pub fn constrain_resize(
+    kind: &str,
+    current_w: f64,
+    current_h: f64,
+    requested_w: Option<f64>,
+    requested_h: Option<f64>,
+) -> (f64, f64) {
+    let Some((natural_w, natural_h)) = natural_size(kind) else {
+        return (
+            requested_w.unwrap_or(current_w),
+            requested_h.unwrap_or(current_h),
+        );
+    };
+    let aspect = natural_w / natural_h;
+    let (w, h) = match resize_rule(kind) {
+        ResizeRule::Free => (
+            requested_w.unwrap_or(current_w),
+            requested_h.unwrap_or(current_h),
+        ),
+        ResizeRule::Aspect => match (requested_w, requested_h) {
+            (Some(w), Some(h)) => fit_aspect_inside(w, h, aspect),
+            (Some(w), None) => (w, w / aspect),
+            (None, Some(h)) => (h * aspect, h),
+            (None, None) => (current_w, current_h),
+        },
+        ResizeRule::Horizontal => (requested_w.unwrap_or(current_w), current_h),
+        ResizeRule::Vertical => (current_w, requested_h.unwrap_or(current_h)),
+    };
+    with_minimum(w, h)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -785,6 +942,40 @@ mod tests {
             );
             assert!(members.iter().all(|s| s.category == *category));
         }
+    }
+
+    #[test]
+    fn resize_rules_follow_shape_semantics() {
+        assert_eq!(resize_rule("rectangle"), ResizeRule::Free);
+        assert_eq!(resize_rule("uml_actor"), ResizeRule::Aspect);
+        assert_eq!(resize_rule("seq_actor"), ResizeRule::Aspect);
+        assert_eq!(resize_rule("bpmn_timer_event"), ResizeRule::Aspect);
+        assert_eq!(resize_rule("bpmn_inclusive_gateway"), ResizeRule::Aspect);
+        assert_eq!(resize_rule("wire_input"), ResizeRule::Horizontal);
+        assert_eq!(resize_rule("seq_lifeline"), ResizeRule::Vertical);
+    }
+
+    #[test]
+    fn an_extreme_actor_box_contains_the_actor_instead_of_stretching_it() {
+        let (w, h) = fit_added_size("uml_actor", Some(800.0), Some(100.0));
+        assert!((w / h - 80.0 / 130.0).abs() < 1e-9, "{w}x{h}");
+        assert!(w <= 800.0 && h <= 100.0, "{w}x{h}");
+    }
+
+    #[test]
+    fn one_dimension_edits_preserve_an_aspect_locked_symbol() {
+        let (w, h) = constrain_resize("uml_actor", 80.0, 130.0, Some(200.0), None);
+        assert_eq!((w, h), (200.0, 325.0));
+        let (w, h) = constrain_resize("uml_actor", 80.0, 130.0, None, Some(65.0));
+        assert!((w - 40.0).abs() < 1e-9 && (h - 65.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn strips_ignore_resizing_on_their_locked_axis() {
+        let (w, h) = constrain_resize("wire_input", 200.0, 44.0, None, Some(120.0));
+        assert_eq!((w, h), (200.0, 44.0));
+        let (w, h) = constrain_resize("seq_lifeline", 8.0, 420.0, Some(90.0), None);
+        assert_eq!((w, h), (8.0, 420.0));
     }
 
     #[test]

@@ -86,6 +86,11 @@ Sticky notes, Lines and arrows, Cloud architecture, Enterprise architecture,
 User journeys, Gantt/planning, Strategy and sequence/C4. All 229 shapes are
 available with no unlock or paywall.
 
+Pictorial symbols and control strips carry resize constraints: actors, network
+devices and other fixed-form glyphs keep their designed proportions, bars keep
+their height, and lifelines keep their width. An extreme box therefore cannot
+pull a drawing inside out.
+
 ### Connectors
 
 Connectors attach to shapes and follow them when they move. Straight, elbow and

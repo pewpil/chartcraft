@@ -531,17 +531,30 @@ pub fn execute(doc: &mut Document, name: &str, args: &Value) -> Result<Value, St
             if ids.is_empty() {
                 return Err("id or ids is required".into());
             }
+            let requested_w = f_arg(args, "w");
+            let requested_h = f_arg(args, "h");
             for id in &ids {
                 if !node_editable(doc, id) {
                     continue;
                 }
                 let node = doc.node_mut(id).ok_or_else(|| format!("unknown object '{id}'"))?;
-                if let Some(w) = f_arg(args, "w") {
-                    node.w = w.max(4.0);
-                }
-                if let Some(h) = f_arg(args, "h") {
-                    node.h = h.max(4.0);
-                }
+                let kind = node.shape_kind().map(str::to_string);
+                let (w, h) = if let Some(kind) = kind {
+                    crate::shapes_extra::constrain_resize(
+                        &kind,
+                        node.w,
+                        node.h,
+                        requested_w,
+                        requested_h,
+                    )
+                } else {
+                    (
+                        requested_w.unwrap_or(node.w),
+                        requested_h.unwrap_or(node.h),
+                    )
+                };
+                node.w = w.max(4.0);
+                node.h = h.max(4.0);
             }
             doc.touch();
             Ok(json!({"ok": true, "ids": ids}))
@@ -1158,20 +1171,19 @@ fn add_object(doc: &mut Document, command: &str, args: &Value) -> Result<Value, 
     } else {
         (dw, dh)
     };
-    let w = if kind == "text" || kind == "frame" {
-        f_arg(args, "w").unwrap_or(default_w)
-    } else {
+    let requested_w = if kind == "text" || kind == "frame" {
         f_arg(args, "w")
-            .or_else(|| f_arg(args, "size"))
-            .unwrap_or(default_w)
+    } else {
+        f_arg(args, "w").or_else(|| f_arg(args, "size"))
     };
-    let h = if kind == "text" || kind == "frame" {
-        f_arg(args, "h").unwrap_or(default_h)
+    let requested_h = if kind == "text" || kind == "frame" {
+        f_arg(args, "h")
     } else {
         f_arg(args, "h")
             .or_else(|| if kind == "sticky" { f_arg(args, "size") } else { None })
-            .unwrap_or(default_h)
     };
+    let w = requested_w.unwrap_or(default_w);
+    let h = requested_h.unwrap_or(default_h);
     let text = s_arg(args, "text").unwrap_or_default();
     let id = s_arg(args, "id").unwrap_or_else(|| doc.alloc_id("n"));
 
@@ -1282,6 +1294,9 @@ fn add_object(doc: &mut Document, command: &str, args: &Value) -> Result<Value, 
         return Ok(json!({"ok": true, "id": id, "type": "freehand", "page": idx}));
     }
 
+    // Pictorial and strip-shaped symbols have a designed aspect ratio. Keep the
+    // placed node proportional so its internal parts cannot be pulled apart.
+    let (w, h) = crate::shapes_extra::fit_added_size(&kind, requested_w, requested_h);
     let mut node = if kind == "sticky" {
         Node::sticky(id.clone(), text.clone(), x, y, w, h, YELLOW)
     } else {
@@ -1340,11 +1355,26 @@ fn update_objects(doc: &mut Document, args: &Value) -> Result<Value, String> {
         if let Some(v) = f_arg(args, "y") {
             node.y = v;
         }
-        if let Some(v) = f_arg(args, "w") {
-            node.w = v.max(2.0);
-        }
-        if let Some(v) = f_arg(args, "h") {
-            node.h = v.max(2.0);
+        let requested_w = f_arg(args, "w");
+        let requested_h = f_arg(args, "h");
+        if requested_w.is_some() || requested_h.is_some() {
+            let kind = node.shape_kind().map(str::to_string);
+            let (w, h) = if let Some(kind) = kind {
+                crate::shapes_extra::constrain_resize(
+                    &kind,
+                    node.w,
+                    node.h,
+                    requested_w,
+                    requested_h,
+                )
+            } else {
+                (
+                    requested_w.unwrap_or(node.w),
+                    requested_h.unwrap_or(node.h),
+                )
+            };
+            node.w = w.max(2.0);
+            node.h = h.max(2.0);
         }
         if let Some(v) = f_arg(args, "rotation") {
             node.rotation = v;
@@ -1857,5 +1887,47 @@ mod data_command_tests {
         assert_eq!(doc.node(&id).unwrap().data.as_ref().unwrap().row_id, "r2");
         execute(&mut doc, "data.unbind", &json!({"ids":[id]})).expect("unbind");
         assert!(doc.node(&id).unwrap().data.is_none());
+    }
+
+    #[test]
+    fn adding_an_extreme_actor_keeps_its_proportions() {
+        let mut doc = Document::new("Aspect test");
+        let added = execute(
+            &mut doc,
+            "shape.add",
+            &json!({"kind":"uml_actor","w":800.0,"h":100.0}),
+        )
+        .expect("add actor");
+        let id = added["id"].as_str().unwrap();
+        let node = doc.node(id).expect("actor");
+        assert!((node.w / node.h - 80.0 / 130.0).abs() < 1e-9);
+        assert!(node.h <= 100.0 && node.w <= 800.0);
+    }
+
+    #[test]
+    fn resizing_an_actor_derives_the_other_axis() {
+        let mut doc = Document::new("Aspect test");
+        let added = execute(&mut doc, "shape.add", &json!({"kind":"uml_actor"})).expect("add actor");
+        let id = added["id"].as_str().unwrap().to_string();
+        execute(&mut doc, "shape.resize", &json!({"id":id,"w":200.0})).expect("resize actor");
+        let node = doc.node(&id).expect("actor");
+        assert_eq!((node.w, node.h), (200.0, 325.0));
+        execute(&mut doc, "shape.update", &json!({"id":id,"h":65.0})).expect("height edit");
+        let node = doc.node(&id).expect("actor");
+        assert!((node.w - 40.0).abs() < 1e-9 && (node.h - 65.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_fixed_height_control_ignores_a_tall_box() {
+        let mut doc = Document::new("Aspect test");
+        let added = execute(
+            &mut doc,
+            "shape.add",
+            &json!({"kind":"wire_input","w":300.0,"h":200.0}),
+        )
+        .expect("add input");
+        let id = added["id"].as_str().unwrap();
+        let node = doc.node(id).expect("input");
+        assert_eq!((node.w, node.h), (300.0, 44.0));
     }
 }
