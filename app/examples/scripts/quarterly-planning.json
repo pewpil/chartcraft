@@ -1,0 +1,1154 @@
+{
+  "title": "Quarterly planning",
+  "theme": "light",
+  "commands": [
+    {
+      "command": "document.describe",
+      "args": {
+        "description": "A three-page planning workspace: launch flow, sprint retro and roadmap."
+      }
+    },
+    {
+      "command": "page.rename",
+      "args": {
+        "page": 0,
+        "name": "Launch plan"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_title",
+        "text": "Q4 launch plan",
+        "x": 60,
+        "y": 36,
+        "w": 620,
+        "h": 44,
+        "font_size": 30,
+        "bold": true,
+        "align": "left",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_subtitle",
+        "text": "A clear path from sign-up to a confident launch.",
+        "x": 60,
+        "y": 84,
+        "w": 620,
+        "h": 24,
+        "font_size": 13,
+        "text_color": "#5d646f",
+        "align": "left",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "frame.add",
+      "args": {
+        "id": "n_frame_onboard",
+        "text": "Customer onboarding",
+        "x": 60,
+        "y": 140,
+        "w": 700,
+        "h": 380
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_signup",
+        "kind": "terminator",
+        "x": 100,
+        "y": 230,
+        "w": 150,
+        "h": 70,
+        "text": "Sign up",
+        "fill": "#dedeff"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_verify",
+        "kind": "process",
+        "x": 310,
+        "y": 225,
+        "w": 170,
+        "h": 80,
+        "text": "Verify email",
+        "fill": "#ffffff"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_profile",
+        "kind": "decision",
+        "x": 540,
+        "y": 210,
+        "w": 170,
+        "h": 110,
+        "text": "Profile complete?",
+        "fill": "#fff3d9"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_workspace",
+        "kind": "process",
+        "x": 310,
+        "y": 360,
+        "w": 170,
+        "h": 80,
+        "text": "Set up workspace",
+        "fill": "#ffffff"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_invite",
+        "kind": "process",
+        "x": 540,
+        "y": 360,
+        "w": 170,
+        "h": 80,
+        "text": "Invite team",
+        "fill": "#f2f2ff"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_ready",
+        "kind": "terminator",
+        "x": 100,
+        "y": 365,
+        "w": 150,
+        "h": 70,
+        "text": "Ready",
+        "fill": "#b8f5ed"
+      }
+    },
+    {
+      "command": "connector.add",
+      "args": {
+        "from": "n_signup",
+        "to": "n_verify"
+      }
+    },
+    {
+      "command": "connector.add",
+      "args": {
+        "from": "n_verify",
+        "to": "n_profile"
+      }
+    },
+    {
+      "command": "connector.add",
+      "args": {
+        "from": "n_profile",
+        "to": "n_invite",
+        "label": "Yes"
+      }
+    },
+    {
+      "command": "connector.add",
+      "args": {
+        "from": "n_profile",
+        "to": "n_workspace",
+        "label": "No",
+        "routing": "elbow"
+      }
+    },
+    {
+      "command": "connector.add",
+      "args": {
+        "from": "n_workspace",
+        "to": "n_ready"
+      }
+    },
+    {
+      "command": "connector.add",
+      "args": {
+        "from": "n_invite",
+        "to": "n_ready",
+        "routing": "elbow"
+      }
+    },
+    {
+      "command": "frame.add",
+      "args": {
+        "id": "n_frame_check",
+        "text": "Launch checklist",
+        "x": 800,
+        "y": 140,
+        "w": 420,
+        "h": 380
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_check_title",
+        "text": "Launch checklist",
+        "x": 830,
+        "y": 172,
+        "w": 260,
+        "h": 26,
+        "font_size": 16,
+        "bold": true,
+        "align": "left",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_check_count",
+        "text": "6 of 10 complete",
+        "x": 1030,
+        "y": 174,
+        "w": 160,
+        "h": 22,
+        "font_size": 11,
+        "text_color": "#5d646f",
+        "align": "right",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_bar_bg",
+        "kind": "rounded_rectangle",
+        "x": 830,
+        "y": 206,
+        "w": 360,
+        "h": 8,
+        "fill": "#eef1f4",
+        "stroke": "#00000000",
+        "stroke_width": 0,
+        "radius": 4
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_bar_fill",
+        "kind": "rounded_rectangle",
+        "x": 830,
+        "y": 206,
+        "w": 214,
+        "h": 8,
+        "fill": "#22c1a4",
+        "stroke": "#00000000",
+        "stroke_width": 0,
+        "radius": 4
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_check_1",
+        "text": "Done ·  Finalise messaging",
+        "x": 830,
+        "y": 240,
+        "w": 330,
+        "h": 24,
+        "font_size": 12.5,
+        "align": "left",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_check_2",
+        "text": "Done ·  Publish docs and pricing",
+        "x": 830,
+        "y": 282,
+        "w": 330,
+        "h": 24,
+        "font_size": 12.5,
+        "align": "left",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_check_3",
+        "text": "Done ·  Brief the support team",
+        "x": 830,
+        "y": 324,
+        "w": 330,
+        "h": 24,
+        "font_size": 12.5,
+        "align": "left",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_check_4",
+        "text": "To do ·  Line up launch webinar",
+        "x": 830,
+        "y": 366,
+        "w": 330,
+        "h": 24,
+        "font_size": 12.5,
+        "text_color": "#5d646f",
+        "align": "left",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_check_owner",
+        "text": "Owner · Product marketing",
+        "x": 830,
+        "y": 470,
+        "w": 320,
+        "h": 22,
+        "font_size": 10.5,
+        "text_color": "#8a929c",
+        "align": "left",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "sticky.add",
+      "args": {
+        "id": "n_sticky_story",
+        "text": "Ship the story, not just the feature.",
+        "x": 1090,
+        "y": 150,
+        "w": 150,
+        "h": 140,
+        "color": "#fff3d9"
+      }
+    },
+    {
+      "command": "frame.add",
+      "args": {
+        "id": "n_frame_timeline",
+        "text": "Launch timeline",
+        "x": 60,
+        "y": 550,
+        "w": 1160,
+        "h": 300
+      }
+    },
+    {
+      "command": "connector.add",
+      "args": {
+        "id": "c_timeline",
+        "from_point": {
+          "x": 120,
+          "y": 700
+        },
+        "to_point": {
+          "x": 1160,
+          "y": 700
+        },
+        "end_arrow": "none",
+        "stroke": "#c7ced6",
+        "width": 2
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_nov",
+        "text": "Nov",
+        "x": 150,
+        "y": 620,
+        "w": 60,
+        "h": 20,
+        "font_size": 11,
+        "text_color": "#8a929c",
+        "align": "center",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_dec",
+        "text": "Dec",
+        "x": 370,
+        "y": 620,
+        "w": 60,
+        "h": 20,
+        "font_size": 11,
+        "text_color": "#8a929c",
+        "align": "center",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_jan",
+        "text": "Jan",
+        "x": 590,
+        "y": 620,
+        "w": 60,
+        "h": 20,
+        "font_size": 11,
+        "text_color": "#8a929c",
+        "align": "center",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_feb",
+        "text": "Feb",
+        "x": 810,
+        "y": 620,
+        "w": 60,
+        "h": 20,
+        "font_size": 11,
+        "text_color": "#8a929c",
+        "align": "center",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_mar",
+        "text": "Mar",
+        "x": 1030,
+        "y": 620,
+        "w": 60,
+        "h": 20,
+        "font_size": 11,
+        "text_color": "#8a929c",
+        "align": "center",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_dot1",
+        "kind": "circle",
+        "x": 160,
+        "y": 680,
+        "w": 40,
+        "h": 40,
+        "fill": "#dedeff",
+        "stroke": "#4f4fe0",
+        "stroke_width": 1.5
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_dot2",
+        "kind": "circle",
+        "x": 380,
+        "y": 680,
+        "w": 40,
+        "h": 40,
+        "fill": "#cfe4ff",
+        "stroke": "#2f7fe0",
+        "stroke_width": 1.5
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_dot3",
+        "kind": "circle",
+        "x": 600,
+        "y": 680,
+        "w": 40,
+        "h": 40,
+        "fill": "#ffca73",
+        "stroke": "#e0952f",
+        "stroke_width": 1.5
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_dot4",
+        "kind": "circle",
+        "x": 820,
+        "y": 680,
+        "w": 40,
+        "h": 40,
+        "fill": "#ffd6e8",
+        "stroke": "#d94f92",
+        "stroke_width": 1.5
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_dot5",
+        "kind": "circle",
+        "x": 1040,
+        "y": 680,
+        "w": 40,
+        "h": 40,
+        "fill": "#b1f57f",
+        "stroke": "#5aa832",
+        "stroke_width": 1.5
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_m1",
+        "text": "Beta invites",
+        "x": 110,
+        "y": 745,
+        "w": 140,
+        "h": 24,
+        "font_size": 12,
+        "bold": true,
+        "align": "center",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_m2",
+        "text": "Docs + pricing",
+        "x": 330,
+        "y": 745,
+        "w": 140,
+        "h": 24,
+        "font_size": 12,
+        "bold": true,
+        "align": "center",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_m3",
+        "text": "Public launch",
+        "x": 550,
+        "y": 745,
+        "w": 140,
+        "h": 24,
+        "font_size": 12,
+        "bold": true,
+        "align": "center",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_m4",
+        "text": "Webinar",
+        "x": 770,
+        "y": 745,
+        "w": 140,
+        "h": 24,
+        "font_size": 12,
+        "bold": true,
+        "align": "center",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_m5",
+        "text": "Retro",
+        "x": 990,
+        "y": 745,
+        "w": 140,
+        "h": 24,
+        "font_size": 12,
+        "bold": true,
+        "align": "center",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_owners",
+        "text": "Owners: product, marketing, support",
+        "x": 80,
+        "y": 800,
+        "w": 420,
+        "h": 22,
+        "font_size": 10.5,
+        "text_color": "#8a929c",
+        "align": "left",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "comment.add",
+      "args": {
+        "text": "Should we ask for company size here?",
+        "x": 545,
+        "y": 214,
+        "node": "n_profile",
+        "author": "You"
+      }
+    },
+    {
+      "command": "page.add",
+      "args": {
+        "name": "Sprint retro"
+      }
+    },
+    {
+      "command": "page.rename",
+      "args": {
+        "page": 1,
+        "name": "Sprint retro"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_retro_title",
+        "text": "Sprint 24 retrospective",
+        "x": 60,
+        "y": 32,
+        "w": 700,
+        "h": 42,
+        "font_size": 28,
+        "bold": true,
+        "align": "left",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_retro_sub",
+        "text": "What helped, what hurt, and what we do next.",
+        "x": 60,
+        "y": 78,
+        "w": 700,
+        "h": 24,
+        "font_size": 12.5,
+        "text_color": "#5d646f",
+        "align": "left",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "frame.add",
+      "args": {
+        "id": "n_col_well",
+        "text": "Went well",
+        "x": 60,
+        "y": 130,
+        "w": 350,
+        "h": 520
+      }
+    },
+    {
+      "command": "frame.add",
+      "args": {
+        "id": "n_col_improve",
+        "text": "To improve",
+        "x": 440,
+        "y": 130,
+        "w": 350,
+        "h": 520
+      }
+    },
+    {
+      "command": "frame.add",
+      "args": {
+        "id": "n_col_actions",
+        "text": "Actions",
+        "x": 820,
+        "y": 130,
+        "w": 350,
+        "h": 520
+      }
+    },
+    {
+      "command": "sticky.add",
+      "args": {
+        "id": "n_w1",
+        "text": "Daily pairing unblocked the tricky migration.",
+        "x": 84,
+        "y": 180,
+        "w": 150,
+        "h": 100,
+        "color": "#b8f5ed"
+      }
+    },
+    {
+      "command": "sticky.add",
+      "args": {
+        "id": "n_w2",
+        "text": "Design review happened before build, not after.",
+        "x": 250,
+        "y": 180,
+        "w": 150,
+        "h": 100,
+        "color": "#b8f5ed"
+      }
+    },
+    {
+      "command": "sticky.add",
+      "args": {
+        "id": "n_w3",
+        "text": "The release checklist caught two issues.",
+        "x": 84,
+        "y": 300,
+        "w": 150,
+        "h": 100,
+        "color": "#cfe4ff"
+      }
+    },
+    {
+      "command": "sticky.add",
+      "args": {
+        "id": "n_w4",
+        "text": "Support questions were answered in one place.",
+        "x": 250,
+        "y": 300,
+        "w": 150,
+        "h": 100,
+        "color": "#cfe4ff"
+      }
+    },
+    {
+      "command": "sticky.add",
+      "args": {
+        "id": "n_i1",
+        "text": "Too many hand-offs between design and build.",
+        "x": 464,
+        "y": 180,
+        "w": 150,
+        "h": 100,
+        "color": "#ffd6e8"
+      }
+    },
+    {
+      "command": "sticky.add",
+      "args": {
+        "id": "n_i2",
+        "text": "Staging was stale for most of the sprint.",
+        "x": 630,
+        "y": 180,
+        "w": 150,
+        "h": 100,
+        "color": "#ffd6e8"
+      }
+    },
+    {
+      "command": "sticky.add",
+      "args": {
+        "id": "n_i3",
+        "text": "Estimates ignored review and QA time.",
+        "x": 464,
+        "y": 300,
+        "w": 150,
+        "h": 100,
+        "color": "#fff3d9"
+      }
+    },
+    {
+      "command": "sticky.add",
+      "args": {
+        "id": "n_a1",
+        "text": "Pair on the migration for one hour a day.",
+        "x": 844,
+        "y": 180,
+        "w": 150,
+        "h": 100,
+        "color": "#b1f57f"
+      }
+    },
+    {
+      "command": "sticky.add",
+      "args": {
+        "id": "n_a2",
+        "text": "Automate staging refresh every morning.",
+        "x": 1010,
+        "y": 180,
+        "w": 150,
+        "h": 100,
+        "color": "#b1f57f"
+      }
+    },
+    {
+      "command": "sticky.add",
+      "args": {
+        "id": "n_a3",
+        "text": "Add review + QA to every estimate.",
+        "x": 844,
+        "y": 300,
+        "w": 150,
+        "h": 100,
+        "color": "#fff3d9"
+      }
+    },
+    {
+      "command": "sticky.add",
+      "args": {
+        "id": "n_a4",
+        "text": "Owner: platform team · review Friday.",
+        "x": 1010,
+        "y": 300,
+        "w": 150,
+        "h": 100,
+        "color": "#ffca73"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_vote",
+        "text": "3 dot votes each  ·  add yours before Friday",
+        "x": 60,
+        "y": 675,
+        "w": 520,
+        "h": 24,
+        "font_size": 11,
+        "text_color": "#5d646f",
+        "align": "left",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "layer.add",
+      "args": {
+        "name": "Facilitation",
+        "page": 1
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_facil",
+        "text": "Facilitator: keep the room on time — 5 min per column, then vote.",
+        "x": 640,
+        "y": 675,
+        "w": 530,
+        "h": 24,
+        "font_size": 11,
+        "text_color": "#4f4fe0",
+        "align": "right",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "comment.add",
+      "args": {
+        "text": "Move the winning actions into next sprint planning.",
+        "x": 990,
+        "y": 360,
+        "author": "You"
+      }
+    },
+    {
+      "command": "page.add",
+      "args": {
+        "name": "Roadmap"
+      }
+    },
+    {
+      "command": "page.rename",
+      "args": {
+        "page": 2,
+        "name": "Roadmap"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_road_title",
+        "text": "2027 roadmap",
+        "x": 60,
+        "y": 34,
+        "w": 600,
+        "h": 44,
+        "font_size": 30,
+        "bold": true,
+        "align": "left",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_road_sub",
+        "text": "Now, next and later — with room to change our minds.",
+        "x": 60,
+        "y": 82,
+        "w": 700,
+        "h": 24,
+        "font_size": 13,
+        "text_color": "#5d646f",
+        "align": "left",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "frame.add",
+      "args": {
+        "id": "n_q1",
+        "text": "Now · Q1",
+        "x": 60,
+        "y": 140,
+        "w": 260,
+        "h": 460
+      }
+    },
+    {
+      "command": "frame.add",
+      "args": {
+        "id": "n_q2",
+        "text": "Next · Q2",
+        "x": 350,
+        "y": 140,
+        "w": 260,
+        "h": 460
+      }
+    },
+    {
+      "command": "frame.add",
+      "args": {
+        "id": "n_q3",
+        "text": "Later · Q3",
+        "x": 640,
+        "y": 140,
+        "w": 260,
+        "h": 460
+      }
+    },
+    {
+      "command": "frame.add",
+      "args": {
+        "id": "n_q4",
+        "text": "Exploring · Q4",
+        "x": 930,
+        "y": 140,
+        "w": 260,
+        "h": 460
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_r1",
+        "kind": "rounded_rectangle",
+        "x": 84,
+        "y": 195,
+        "w": 212,
+        "h": 88,
+        "text": "Invite links + roles",
+        "fill": "#f2f2ff",
+        "stroke": "#c9c9f5"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_r2",
+        "kind": "rounded_rectangle",
+        "x": 84,
+        "y": 303,
+        "w": 212,
+        "h": 88,
+        "text": "Faster image import",
+        "fill": "#ffffff",
+        "stroke": "#dfe3e8"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_r3",
+        "kind": "rounded_rectangle",
+        "x": 84,
+        "y": 411,
+        "w": 212,
+        "h": 88,
+        "text": "Presentation mode polish",
+        "fill": "#ffffff",
+        "stroke": "#dfe3e8"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_r4",
+        "kind": "rounded_rectangle",
+        "x": 374,
+        "y": 195,
+        "w": 212,
+        "h": 88,
+        "text": "Shared template packs",
+        "fill": "#eafaf6",
+        "stroke": "#b8e8dd"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_r5",
+        "kind": "rounded_rectangle",
+        "x": 374,
+        "y": 303,
+        "w": 212,
+        "h": 88,
+        "text": "Rich text in shapes",
+        "fill": "#ffffff",
+        "stroke": "#dfe3e8"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_r6",
+        "kind": "rounded_rectangle",
+        "x": 374,
+        "y": 411,
+        "w": 212,
+        "h": 88,
+        "text": "Link previews",
+        "fill": "#ffffff",
+        "stroke": "#dfe3e8"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_r7",
+        "kind": "rounded_rectangle",
+        "x": 664,
+        "y": 195,
+        "w": 212,
+        "h": 88,
+        "text": "Live cursors (local)",
+        "fill": "#fff9ed",
+        "stroke": "#f0dcb4"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_r8",
+        "kind": "rounded_rectangle",
+        "x": 664,
+        "y": 303,
+        "w": 212,
+        "h": 88,
+        "text": "Diagram linting",
+        "fill": "#ffffff",
+        "stroke": "#dfe3e8"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_r9",
+        "kind": "rounded_rectangle",
+        "x": 664,
+        "y": 411,
+        "w": 212,
+        "h": 88,
+        "text": "Data-linked shapes",
+        "fill": "#ffffff",
+        "stroke": "#dfe3e8"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_r10",
+        "kind": "rounded_rectangle",
+        "x": 954,
+        "y": 195,
+        "w": 212,
+        "h": 88,
+        "text": "Voice notes",
+        "fill": "#fff3f8",
+        "stroke": "#f0c8dc"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_r11",
+        "kind": "rounded_rectangle",
+        "x": 954,
+        "y": 303,
+        "w": 212,
+        "h": 88,
+        "text": "AI summaries (offline)",
+        "fill": "#ffffff",
+        "stroke": "#dfe3e8"
+      }
+    },
+    {
+      "command": "shape.add",
+      "args": {
+        "id": "n_r12",
+        "kind": "rounded_rectangle",
+        "x": 954,
+        "y": 411,
+        "w": 212,
+        "h": 88,
+        "text": "Print-ready layouts",
+        "fill": "#ffffff",
+        "stroke": "#dfe3e8"
+      }
+    },
+    {
+      "command": "sticky.add",
+      "args": {
+        "id": "n_road_note",
+        "text": "Everything here is local-first and offline.",
+        "x": 60,
+        "y": 640,
+        "w": 240,
+        "h": 110,
+        "color": "#cfe4ff"
+      }
+    },
+    {
+      "command": "text.add",
+      "args": {
+        "id": "n_road_meta",
+        "text": "Updated by product · reviewed with design and engineering",
+        "x": 340,
+        "y": 686,
+        "w": 640,
+        "h": 24,
+        "font_size": 11,
+        "text_color": "#8a929c",
+        "align": "left",
+        "valign": "top"
+      }
+    },
+    {
+      "command": "page.select",
+      "args": {
+        "page": 0
+      }
+    }
+  ]
+}

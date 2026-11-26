@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4b53d6"/>
+      <stop offset="1" stop-color="#00479e"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <g stroke="#ffffff" stroke-opacity="0.72" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M42 45 H86"/>
+    <path d="M42 58 V77"/>
+    <path d="M86 58 V77"/>
+  </g>
+  <rect x="20" y="29" width="38" height="27" rx="7" fill="#ffffff" fill-opacity="0.96"/>
+  <rect x="70" y="29" width="38" height="27" rx="7" fill="#ffffff" fill-opacity="0.96"/>
+  <rect x="42" y="73" width="38" height="27" rx="7" fill="#ffffff" fill-opacity="0.96"/>
+  <g fill="#3c41c2">
+    <rect x="27" y="36" width="24" height="4" rx="2"/>
+    <rect x="27" y="44" width="15" height="4" rx="2"/>
+    <rect x="77" y="36" width="24" height="4" rx="2"/>
+    <rect x="77" y="44" width="15" height="4" rx="2"/>
+    <rect x="49" y="80" width="24" height="4" rx="2"/>
+    <rect x="49" y="88" width="15" height="4" rx="2"/>
+  </g>
+  <rect x="88" y="86" width="24" height="24" rx="5" fill="#ffb050" transform="rotate(8 100 98)"/>
+  <path d="M92 93 h16 M92 99 h11" stroke="#7a4b00" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

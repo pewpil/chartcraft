@@ -1,0 +1,27 @@
+# Rust build output
+/app/target/
+/target/
+
+# Packaging output
+/dist/
+*.AppImage
+*.AppImage.zsync
+
+# Local evidence, project records and generated checks
+/design/
+/capture/
+/checks/
+/investigation.cany/
+/build-activity.log
+/feed.json
+/usage.json
+
+# Generated screenshots and local test output
+/app/shots/
+
+# Editor and OS files
+.DS_Store
+*.swp
+
+# Local project state
+/craft.json

@@ -1,0 +1,18 @@
+[package]
+name = "chartcraft-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Headless command-line and MCP tools for ChartCraft boards"
+
+[[bin]]
+name = "chartcraft-cli"
+path = "src/main.rs"
+
+[dependencies]
+chartcraft-core = { path = "../chartcraft-core" }
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

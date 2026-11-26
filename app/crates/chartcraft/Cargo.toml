@@ -1,0 +1,21 @@
+[package]
+name = "chartcraft"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "ChartCraft native diagramming and whiteboard workspace"
+
+[[bin]]
+name = "chartcraft"
+path = "src/main.rs"
+
+[dependencies]
+chartcraft-core = { path = "../chartcraft-core" }
+serde.workspace = true
+serde_json.workspace = true
+image.workspace = true
+base64.workspace = true
+dirs.workspace = true
+eframe = { version = "0.32", default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11"] }
+egui = "0.32"
+rfd = { version = "0.17", default-features = false, features = ["gtk3"] }

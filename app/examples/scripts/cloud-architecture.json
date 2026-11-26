@@ -1,0 +1,72 @@
+{
+  "title": "Cloud architecture",
+  "theme": "light",
+  "commands": [
+    { "command": "document.describe", "args": { "description": "A service diagram and an environment map for a production web app." } },
+
+    { "command": "page.rename", "args": { "page": 0, "name": "Production" } },
+    { "command": "text.add", "args": { "id": "n_title", "text": "Production architecture", "x": 60, "y": 34, "w": 720, "h": 44, "font_size": 30, "bold": true, "align": "left", "valign": "top" } },
+    { "command": "text.add", "args": { "id": "n_sub", "text": "Requests enter at the edge, run in the application tier and persist in the data tier.", "x": 60, "y": 82, "w": 860, "h": 24, "font_size": 13, "text_color": "#5d646f", "align": "left", "valign": "top" } },
+
+    { "command": "frame.add", "args": { "id": "n_edge", "text": "Public edge", "x": 60, "y": 140, "w": 980, "h": 160 } },
+    { "command": "shape.add", "args": { "id": "n_cdn", "kind": "net_cloud", "x": 100, "y": 170, "w": 170, "h": 100, "text": "CDN", "fill": "#cfe4ff" } },
+    { "command": "shape.add", "args": { "id": "n_waf", "kind": "net_firewall", "x": 350, "y": 180, "w": 150, "h": 80, "text": "WAF", "fill": "#ffd6e8" } },
+    { "command": "shape.add", "args": { "id": "n_lb", "kind": "net_router", "x": 580, "y": 180, "w": 160, "h": 80, "text": "Load balancer", "fill": "#dedeff" } },
+
+    { "command": "frame.add", "args": { "id": "n_app", "text": "Application tier", "x": 60, "y": 340, "w": 980, "h": 220 } },
+    { "command": "shape.add", "args": { "id": "n_api", "kind": "net_server", "x": 100, "y": 390, "w": 110, "h": 140, "text": "API", "fill": "#f2f2ff" } },
+    { "command": "shape.add", "args": { "id": "n_queue", "kind": "net_router", "x": 280, "y": 420, "w": 150, "h": 80, "text": "Queue", "fill": "#fff3d9" } },
+    { "command": "shape.add", "args": { "id": "n_workers", "kind": "net_server", "x": 500, "y": 390, "w": 110, "h": 140, "text": "Workers", "fill": "#f2f2ff" } },
+    { "command": "shape.add", "args": { "id": "n_scheduler", "kind": "net_server", "x": 700, "y": 390, "w": 110, "h": 140, "text": "Scheduler", "fill": "#ffffff" } },
+
+    { "command": "frame.add", "args": { "id": "n_data", "text": "Data tier", "x": 60, "y": 600, "w": 980, "h": 190 } },
+    { "command": "shape.add", "args": { "id": "n_pg", "kind": "net_database", "x": 100, "y": 640, "w": 110, "h": 120, "text": "Postgres", "fill": "#b8f5ed" } },
+    { "command": "shape.add", "args": { "id": "n_redis", "kind": "net_database", "x": 300, "y": 640, "w": 110, "h": 120, "text": "Redis", "fill": "#ffca73" } },
+    { "command": "shape.add", "args": { "id": "n_objects", "kind": "net_cloud", "x": 520, "y": 650, "w": 180, "h": 100, "text": "Object store", "fill": "#cfe4ff" } },
+
+    { "command": "connector.add", "args": { "from": "n_cdn", "to": "n_waf", "label": "TLS", "routing": "elbow" } },
+    { "command": "connector.add", "args": { "from": "n_waf", "to": "n_lb", "label": "HTTPS" } },
+    { "command": "connector.add", "args": { "from": "n_lb", "to": "n_api", "label": "HTTP", "routing": "elbow" } },
+    { "command": "connector.add", "args": { "from": "n_api", "to": "n_pg", "label": "SQL", "routing": "elbow" } },
+    { "command": "connector.add", "args": { "from": "n_api", "to": "n_redis", "label": "cache", "routing": "elbow" } },
+    { "command": "connector.add", "args": { "from": "n_api", "to": "n_queue", "label": "jobs" } },
+    { "command": "connector.add", "args": { "from": "n_queue", "to": "n_workers" } },
+    { "command": "connector.add", "args": { "from": "n_workers", "to": "n_objects", "label": "uploads", "routing": "elbow" } },
+    { "command": "connector.add", "args": { "from": "n_scheduler", "to": "n_queue", "label": "cron", "routing": "elbow", "dash": "dashed" } },
+
+    { "command": "sticky.add", "args": { "id": "n_note", "text": "No single points of failure below the edge.", "x": 1080, "y": 280, "w": 200, "h": 140, "color": "#b8f5ed" } },
+    { "command": "text.add", "args": { "id": "n_legend", "text": "Solid = request path   ·   Dashed = scheduled work", "x": 60, "y": 815, "w": 620, "h": 24, "font_size": 11, "text_color": "#8a929c", "align": "left", "valign": "top" } },
+    { "command": "comment.add", "args": { "text": "Add a second load balancer before the next launch.", "x": 590, "y": 184, "node": "n_lb", "author": "You" } },
+
+    { "command": "page.add", "args": { "name": "Environments" } },
+    { "command": "page.rename", "args": { "page": 1, "name": "Environments" } },
+    { "command": "text.add", "args": { "id": "n_env_title", "text": "Environment map", "x": 60, "y": 34, "w": 600, "h": 44, "font_size": 30, "bold": true, "align": "left", "valign": "top" } },
+    { "command": "text.add", "args": { "id": "n_env_sub", "text": "The same services, progressively hardened.", "x": 60, "y": 82, "w": 620, "h": 24, "font_size": 13, "text_color": "#5d646f", "align": "left", "valign": "top" } },
+
+    { "command": "frame.add", "args": { "id": "n_env_local", "text": "Local", "x": 60, "y": 140, "w": 340, "h": 500 } },
+    { "command": "frame.add", "args": { "id": "n_env_stage", "text": "Staging", "x": 440, "y": 140, "w": 340, "h": 500 } },
+    { "command": "frame.add", "args": { "id": "n_env_prod", "text": "Production", "x": 820, "y": 140, "w": 340, "h": 500 } },
+
+    { "command": "shape.add", "args": { "id": "n_l1", "kind": "rounded_rectangle", "x": 84, "y": 195, "w": 292, "h": 70, "text": "Docker Compose\nAPI · worker · Postgres", "fill": "#ffffff", "stroke": "#dfe3e8" } },
+    { "command": "shape.add", "args": { "id": "n_l2", "kind": "rounded_rectangle", "x": 84, "y": 285, "w": 292, "h": 70, "text": "SQLite or local Postgres", "fill": "#ffffff", "stroke": "#dfe3e8" } },
+    { "command": "shape.add", "args": { "id": "n_l3", "kind": "rounded_rectangle", "x": 84, "y": 375, "w": 292, "h": 70, "text": "No external services", "fill": "#f2f2ff", "stroke": "#c9c9f5" } },
+    { "command": "shape.add", "args": { "id": "n_l4", "kind": "rounded_rectangle", "x": 84, "y": 465, "w": 292, "h": 70, "text": "Seed data on boot", "fill": "#ffffff", "stroke": "#dfe3e8" } },
+
+    { "command": "shape.add", "args": { "id": "n_s1", "kind": "rounded_rectangle", "x": 464, "y": 195, "w": 292, "h": 70, "text": "Kubernetes namespace\n2 API · 2 workers", "fill": "#ffffff", "stroke": "#dfe3e8" } },
+    { "command": "shape.add", "args": { "id": "n_s2", "kind": "rounded_rectangle", "x": 464, "y": 285, "w": 292, "h": 70, "text": "Managed Postgres + Redis", "fill": "#ffffff", "stroke": "#dfe3e8" } },
+    { "command": "shape.add", "args": { "id": "n_s3", "kind": "rounded_rectangle", "x": 464, "y": 375, "w": 292, "h": 70, "text": "Feature flags enabled", "fill": "#fff9ed", "stroke": "#f0dcb4" } },
+    { "command": "shape.add", "args": { "id": "n_s4", "kind": "rounded_rectangle", "x": 464, "y": 465, "w": 292, "h": 70, "text": "Synthetic checkout test", "fill": "#ffffff", "stroke": "#dfe3e8" } },
+
+    { "command": "shape.add", "args": { "id": "n_p1", "kind": "rounded_rectangle", "x": 844, "y": 195, "w": 292, "h": 70, "text": "Multi-region\n4 API · 8 workers", "fill": "#eafaf6", "stroke": "#b8e8dd" } },
+    { "command": "shape.add", "args": { "id": "n_p2", "kind": "rounded_rectangle", "x": 844, "y": 285, "w": 292, "h": 70, "text": "Postgres primary + replica", "fill": "#ffffff", "stroke": "#dfe3e8" } },
+    { "command": "shape.add", "args": { "id": "n_p3", "kind": "rounded_rectangle", "x": 844, "y": 375, "w": 292, "h": 70, "text": "Redis with failover", "fill": "#ffffff", "stroke": "#dfe3e8" } },
+    { "command": "shape.add", "args": { "id": "n_p4", "kind": "rounded_rectangle", "x": 844, "y": 465, "w": 292, "h": 70, "text": "On-call + status page", "fill": "#ffd6e8", "stroke": "#f0c8dc" } },
+
+    { "command": "connector.add", "args": { "from": "n_env_local", "to": "n_env_stage", "label": "merge", "routing": "straight", "start_arrow": "none", "end_arrow": "triangle", "stroke": "#8a929c" } },
+    { "command": "connector.add", "args": { "from": "n_env_stage", "to": "n_env_prod", "label": "promote", "routing": "straight", "start_arrow": "none", "end_arrow": "triangle", "stroke": "#8a929c" } },
+
+    { "command": "layer.add", "args": { "name": "Checklist", "page": 1 } },
+    { "command": "text.add", "args": { "id": "n_env_note", "text": "Promotion gate: green tests, reviewed migrations, and a rollback plan.", "x": 60, "y": 675, "w": 900, "h": 24, "font_size": 11, "text_color": "#4f4fe0", "align": "left", "valign": "top" } },
+    { "command": "page.select", "args": { "page": 0 } }
+  ]
+}

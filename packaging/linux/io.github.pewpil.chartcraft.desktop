@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=ChartCraft
+GenericName=Diagramming and visual collaboration
+Comment=An infinite canvas for flowcharts, mind maps, wireframes and plans
+Exec=chartcraft %F
+TryExec=chartcraft
+Icon=io.github.pewpil.chartcraft
+Terminal=false
+Categories=Graphics;2DGraphics;VectorGraphics;
+MimeType=application/x-chartcraft;
+Keywords=diagram;flowchart;mindmap;whiteboard;canvas;diagramming;
+StartupNotify=true
+StartupWMClass=io.github.pewpil.chartcraft

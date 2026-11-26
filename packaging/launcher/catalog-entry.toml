@@ -1,0 +1,47 @@
+# Append this block to a local craft-launcher checkout's
+# crates/core/catalog.toml. Community apps are pinned in the bundled
+# catalogue; a signed hosted catalogue cannot add a new community app.
+[[apps]]
+bundle = "io.github.pewpil.chartcraft"
+color = [60, 65, 194]
+former_bundles = []
+former_ids = []
+former_names = []
+id = "chartcraft"
+binary = "chartcraft"
+flatpak_id = "io.github.pewpil.chartcraft"
+mac_bundle_id = "io.github.pewpil.chartcraft"
+mac_bundle_name = "ChartCraft"
+website = "https://github.com/pewpil/chartcraft"
+windows_msi_publisher = "pewpil"
+deb_package = "chartcraft"
+rpm_package = "chartcraft"
+desktop_categories = ["Graphics", "2DGraphics", "VectorGraphics"]
+startup_wm_class = "io.github.pewpil.chartcraft"
+icon_url = "https://getartcraft.com/launcher-app-icons/chartcraft-f8b18f203b0e92aa4de1e5e5ca526c8ddbbef898366c0f5f5028db2a70b6b851.png"
+icon_sha256 = "f8b18f203b0e92aa4de1e5e5ca526c8ddbbef898366c0f5f5028db2a70b6b851"
+ink_dark = [157, 172, 255]
+ink_light = [40, 47, 150]
+kind = "community"
+msi_publisher = "pewpil"
+name = "ChartCraft"
+publisher = "pewpil"
+repo = "pewpil/chartcraft"
+site = "https://github.com/pewpil/chartcraft"
+tagline = "Diagramming and visual collaboration"
+[apps.details]
+headline = "Think visually, together."
+about = "An infinite visual workspace for flowcharts, mind maps, org charts, wireframes and retro boards. Shapes, sticky notes, connectors and text live on an endless canvas, and boards are plain local files. Open source, offline, and yours."
+platforms = "macOS, Windows, Linux, FreeBSD"
+[[apps.details.features]]
+text = "Pan, zoom and arrange shapes, sticky notes, frames and freehand ink on an endless board."
+title = "An infinite canvas"
+[[apps.details.features]]
+text = "Arrows attach to shapes and follow them, with straight or elbow routing, arrowheads and labels."
+title = "Connectors that stay attached"
+[[apps.details.features]]
+text = "Fill, stroke, radius, opacity, text, alignment and layers in one inspector, with snapping and guides."
+title = "A real inspector"
+[[apps.details.features]]
+text = "Boards are plain .chartcraft JSON files. Save, open, autosave and export to PNG or SVG without an account."
+title = "Local and offline"

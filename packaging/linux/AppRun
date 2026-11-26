@@ -1,0 +1,16 @@
+#!/bin/sh
+# AppRun for the ChartCraft AppImage: run the binary beside this script.
+set -eu
+HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+# The launcher installs only the AppImage. Put the companion CLI beside it on
+# first run so the Craft AI gateway and agents can start `chartcraft-cli mcp`.
+if [ -n "${APPIMAGE:-}" ] && [ -x "$HERE/usr/bin/chartcraft-cli" ]; then
+    dir=$(dirname -- "$APPIMAGE")
+    if [ -d "$dir" ] && [ -w "$dir" ] && [ ! -x "$dir/chartcraft-cli" ]; then
+        cp "$HERE/usr/bin/chartcraft-cli" "$dir/chartcraft-cli" 2>/dev/null || true
+        chmod +x "$dir/chartcraft-cli" 2>/dev/null || true
+    fi
+fi
+
+exec "$HERE/usr/bin/chartcraft" "$@"

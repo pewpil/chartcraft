@@ -1,0 +1,32 @@
+[workspace]
+members = [
+    "crates/chartcraft-core",
+    "crates/chartcraft",
+    "crates/chartcraft-cli",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+authors = ["ChartCraft"]
+repository = "https://github.com/pewpil/chartcraft"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+resvg = { version = "0.45", default-features = false, features = ["text", "raster-images"] }
+tiny-skia = "0.11"
+dirs = "6"
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+codegen-units = 4
+strip = true
+
+[profile.dev]
+opt-level = 1

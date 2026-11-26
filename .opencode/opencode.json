@@ -1,0 +1,26 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "craft-anything": {
+        "type": "local",
+        "command": [
+          "craft-anything-cli",
+          "mcp"
+        ],
+        "timeout": {
+          "startup": 60000
+        }
+      },
+      "chartcraft": {
+        "type": "local",
+        "command": [
+          "chartcraft-mcp"
+        ],
+        "timeout": {
+          "startup": 62000
+        }
+      }
+    }
+  }
+}
