@@ -17,7 +17,7 @@ pub fn welcome_screen(app: &mut ChartCraftApp, ctx: &egui::Context) {
     }
     app.build_welcome_previews();
     egui::TopBottomPanel::top("welcome-top")
-        .exact_height(56.0)
+        .exact_height(60.0)
         .frame(
             egui::Frame::new()
                 .fill(t.panel)
@@ -42,7 +42,7 @@ pub fn welcome_screen(app: &mut ChartCraftApp, ctx: &egui::Context) {
             egui::ScrollArea::vertical()
                 .auto_shrink([false, false])
                 .show(ui, |ui| {
-                    ui.add_space(26.0);
+                    ui.add_space(8.0);
                     let avail = ui.available_width();
                     let content_w = 1180.0f32.min(avail - 48.0);
                     let margin = ((avail - content_w) / 2.0).max(24.0);
