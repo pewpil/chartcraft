@@ -741,7 +741,7 @@ impl ChartCraftApp {
         }
         ui.add_space(10.0);
         section_title(ui, &t, "BACKGROUND");
-        let current = self.doc.page_or_first().background.clone();
+        let current = t.effective_page_bg_hex(&self.doc.page_or_first().background);
         let colors = if t.dark { PAGE_DARK } else { PAGE_LIGHT };
         if let Some(color) = ui::color_row(ui, &t, colors, &current, 22.0) {
             self.run("page.update", json!({"page": page_idx, "background": color}));

@@ -84,11 +84,7 @@ impl ChartCraftApp {
         let t = self.theme();
         let painter = ui.painter_at(total);
         let page_for_bg = self.doc.page_or_first();
-        let bg = if page_for_bg.background.is_empty() {
-            t.canvas
-        } else {
-            crate::theme::color(&page_for_bg.background)
-        };
+        let bg = t.effective_page_bg(&page_for_bg.background);
         painter.rect_filled(total, CornerRadius::ZERO, bg);
 
         let inner = if self.show_rulers && !self.presenting {
@@ -1191,12 +1187,13 @@ impl ChartCraftApp {
         if node.style.shadow && !node.is_container() {
             theme::soft_shadow(painter, sx, 6.0, t.shadow, 4.0);
         }
-        let style = &node.style;
+        let page_glyph = matches!(node.shape_kind(), Some("seq_actor" | "check"));
+        let style = board_shape_style(t, &node.style, page_glyph);
         let opacity = style.opacity.clamp(0.0, 1.0);
         match &node.kind {
             NodeKind::Shape { shape } => {
-                let geom = geometry::shape_geometry(shape, node.rect(), style);
-                paint_geometry(painter, &geom, style, &map, opacity, node.rotation.abs() < 0.01);
+                let geom = geometry::shape_geometry(shape, node.rect(), &style);
+                paint_geometry(painter, &geom, &style, &map, opacity, node.rotation.abs() < 0.01);
                 if let Some(text_rect) = geom.text_rect {
                     if !node.text.trim().is_empty() {
                         paint_node_text(painter, ctx, &map, page, node, text_rect, opacity, t);
@@ -1211,8 +1208,8 @@ impl ChartCraftApp {
                 }
             }
             NodeKind::Frame => {
-                let geom = geometry::shape_geometry("frame", node.rect(), style);
-                paint_geometry(painter, &geom, style, &map, opacity, true);
+                let geom = geometry::shape_geometry("frame", node.rect(), &style);
+                paint_geometry(painter, &geom, &style, &map, opacity, true);
                 if !node.text.trim().is_empty() {
                     let lr = WRect::new(node.x + 4.0, node.y - style.font_size - 8.0, node.w - 8.0, style.font_size + 6.0);
                     paint_node_text(painter, ctx, &map, page, node, lr, opacity, t);
@@ -1222,8 +1219,8 @@ impl ChartCraftApp {
                 paint_node_text(painter, ctx, &map, page, node, node.rect(), opacity, t);
             }
             NodeKind::Sticky => {
-                let geom = geometry::shape_geometry("sticky", node.rect(), style);
-                paint_geometry(painter, &geom, style, &map, opacity, true);
+                let geom = geometry::shape_geometry("sticky", node.rect(), &style);
+                paint_geometry(painter, &geom, &style, &map, opacity, true);
                 if let Some(tr) = geom.text_rect {
                     paint_node_text(painter, ctx, &map, page, node, tr, opacity, t);
                 }
@@ -1887,12 +1884,17 @@ fn board_text_color(t: &Theme, page: &Page, node: &Node) -> String {
     if chartcraft_core::color::luminance(&style.text_color) >= 0.55 {
         return style.text_color.clone();
     }
-    let own_light_fill = match &style.fill {
-        Fill::None => false,
-        Fill::Solid { color } => chartcraft_core::color::luminance(color) > 0.55,
-        Fill::Gradient { from, to, .. } => {
-            chartcraft_core::color::luminance(from) > 0.55
-                && chartcraft_core::color::luminance(to) > 0.55
+    let own_light_fill = if node.shape_kind() == Some("c4_person") {
+        // The person is a glyph with no card fill; its label sits on the page.
+        false
+    } else {
+        match &style.fill {
+            Fill::None => false,
+            Fill::Solid { color } => chartcraft_core::color::luminance(color) > 0.55,
+            Fill::Gradient { from, to, .. } => {
+                chartcraft_core::color::luminance(from) > 0.55
+                    && chartcraft_core::color::luminance(to) > 0.55
+            }
         }
     };
     let light_behind = page.nodes.iter().any(|other| {
@@ -1921,6 +1923,31 @@ fn board_line_color(t: &Theme, hex: &str) -> String {
     } else {
         hex.to_string()
     }
+}
+
+/// Lift low-contrast line work when it sits directly on the dark canvas.
+/// Shapes with a light fill keep their authored dark outlines.
+fn board_shape_style(t: &Theme, style: &Style, page_glyph: bool) -> Style {
+    let mut out = style.clone();
+    if !t.dark {
+        return out;
+    }
+    let light_fill = if page_glyph {
+        false
+    } else {
+        match &style.fill {
+            Fill::None => false,
+            Fill::Solid { color } => chartcraft_core::color::luminance(color) > 0.55,
+            Fill::Gradient { from, to, .. } => {
+                chartcraft_core::color::luminance(from) > 0.55
+                    && chartcraft_core::color::luminance(to) > 0.55
+            }
+        }
+    };
+    if !light_fill && chartcraft_core::color::luminance(&style.stroke) < 0.45 {
+        out.stroke = "#aeb4be".into();
+    }
+    out
 }
 
 fn paint_node_text(
@@ -2129,26 +2156,27 @@ fn paint_node_present(
     node: &Node,
     t: &Theme,
 ) {
-    let style = &node.style;
-    if node.style.shadow {
+    let page_glyph = matches!(node.shape_kind(), Some("seq_actor" | "check"));
+    let style = board_shape_style(t, &node.style, page_glyph);
+    if style.shadow {
         theme::soft_shadow(painter, map.rect(node.rotated_bounds()), 6.0, t.shadow, 4.0);
     }
     match &node.kind {
         NodeKind::Shape { shape } => {
-            let geom = geometry::shape_geometry(shape, node.rect(), style);
-            paint_geometry(painter, &geom, style, map, 1.0, true);
+            let geom = geometry::shape_geometry(shape, node.rect(), &style);
+            paint_geometry(painter, &geom, &style, map, 1.0, true);
             if let Some(tr) = geom.text_rect {
                 paint_node_text(painter, ctx, map, page, node, tr, 1.0, t);
             }
         }
         NodeKind::Frame => {
-            let geom = geometry::shape_geometry("frame", node.rect(), style);
-            paint_geometry(painter, &geom, style, map, 1.0, true);
+            let geom = geometry::shape_geometry("frame", node.rect(), &style);
+            paint_geometry(painter, &geom, &style, map, 1.0, true);
         }
         NodeKind::Text => paint_node_text(painter, ctx, map, page, node, node.rect(), 1.0, t),
         NodeKind::Sticky => {
-            let geom = geometry::shape_geometry("sticky", node.rect(), style);
-            paint_geometry(painter, &geom, style, map, 1.0, true);
+            let geom = geometry::shape_geometry("sticky", node.rect(), &style);
+            paint_geometry(painter, &geom, &style, map, 1.0, true);
             if let Some(tr) = geom.text_rect {
                 paint_node_text(painter, ctx, map, page, node, tr, 1.0, t);
             }

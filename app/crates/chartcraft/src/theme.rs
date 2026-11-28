@@ -177,6 +177,34 @@ impl Theme {
         }
     }
 
+    /// The effective page colour for the current theme.
+    ///
+    /// A white page is the document default; in dark mode it follows the dark
+    /// page colour instead of glowing white. Explicitly chosen colours are
+    /// left alone.
+    pub fn effective_page_bg(&self, background: &str) -> Color32 {
+        let background = background.trim();
+        if background.is_empty()
+            || (self.dark && background.eq_ignore_ascii_case("#ffffff"))
+        {
+            self.page
+        } else {
+            color(background)
+        }
+    }
+
+    /// The effective page colour as a lowercase hex string.
+    pub fn effective_page_bg_hex(&self, background: &str) -> String {
+        let background = background.trim();
+        if background.is_empty()
+            || (self.dark && background.eq_ignore_ascii_case("#ffffff"))
+        {
+            hex(self.page)
+        } else {
+            background.to_string()
+        }
+    }
+
     pub fn apply(&self, ctx: &egui::Context) {
         let mut visuals = if self.dark {
             egui::Visuals::dark()

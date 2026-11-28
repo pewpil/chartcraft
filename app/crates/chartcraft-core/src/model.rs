@@ -881,7 +881,7 @@ impl Style {
                 s.text_color = MUTED.into();
             }
             "text" => return Self::for_text(),
-            "uml_actor" => {
+            "uml_actor" | "c4_person" => {
                 s.fill = Fill::None;
                 s.stroke = "#3a414a".into();
             }
