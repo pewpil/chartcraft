@@ -1490,7 +1490,7 @@ impl ChartCraftApp {
         }
 
         egui::TopBottomPanel::top("menubar")
-            .exact_height(40.0)
+            .exact_height(46.0)
             .frame(
                 egui::Frame::new()
                     .fill(t.panel)
@@ -1498,11 +1498,6 @@ impl ChartCraftApp {
             )
             .show(ctx, |ui| {
                 self.menu_bar(ui);
-                let rect = ui.max_rect();
-                ui.painter().line_segment(
-                    [pos2(rect.left(), rect.bottom()), pos2(rect.right(), rect.bottom())],
-                    Stroke::new(1.0, t.border),
-                );
             });
 
         egui::TopBottomPanel::top("toolbar")
@@ -1514,11 +1509,6 @@ impl ChartCraftApp {
             )
             .show(ctx, |ui| {
                 self.toolbar(ui);
-                let rect = ui.max_rect();
-                ui.painter().line_segment(
-                    [pos2(rect.left(), rect.bottom()), pos2(rect.right(), rect.bottom())],
-                    Stroke::new(1.0, t.border),
-                );
             });
 
         egui::TopBottomPanel::bottom("statusbar")
@@ -1530,11 +1520,6 @@ impl ChartCraftApp {
             )
             .show(ctx, |ui| {
                 self.status_bar(ui);
-                let rect = ui.max_rect();
-                ui.painter().line_segment(
-                    [pos2(rect.left(), rect.top()), pos2(rect.right(), rect.top())],
-                    Stroke::new(1.0, t.border),
-                );
             });
 
         if self.show_left {
@@ -1548,11 +1533,6 @@ impl ChartCraftApp {
                 )
                 .show(ctx, |ui| {
                     self.left_panel(ui);
-                    let rect = ui.max_rect();
-                    ui.painter().line_segment(
-                        [pos2(rect.right(), rect.top()), pos2(rect.right(), rect.bottom())],
-                        Stroke::new(1.0, t.border),
-                    );
                 });
         }
         if self.show_right {
@@ -1566,11 +1546,6 @@ impl ChartCraftApp {
                 )
                 .show(ctx, |ui| {
                     self.right_panel(ui);
-                    let rect = ui.max_rect();
-                    ui.painter().line_segment(
-                        [pos2(rect.left(), rect.top()), pos2(rect.left(), rect.bottom())],
-                        Stroke::new(1.0, t.border),
-                    );
                 });
         }
 

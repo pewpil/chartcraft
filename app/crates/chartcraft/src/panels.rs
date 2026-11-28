@@ -48,6 +48,9 @@ impl ChartCraftApp {
     pub fn menu_bar(&mut self, ui: &mut Ui) {
         let t = self.theme();
         ui.spacing_mut().item_spacing = vec2(2.0, 0.0);
+        // Keep the menu row compact so the top bar keeps a predictable height.
+        ui.spacing_mut().interact_size.y = 28.0;
+        ui.spacing_mut().button_padding = vec2(10.0, 2.0);
         ui.horizontal(|ui| {
             let mark = self.wordmark(ui, &t);
             if mark.clicked() {
