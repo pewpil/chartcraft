@@ -16,12 +16,14 @@ egui/eframe and lives in `app/`.
 
 `chartcraft --screenshot <file>` renders the sample board headlessly and exits
 without opening a window, so build checks never take over the desktop. For
-interactive checks, the app's window class/app_id is
-`io.github.pewpil.chartcraft` (the prototype test copy uses `chartcraft`).
-Hyprland rules send both, plus the ArtCraft Launcher
-(`ai.storyteller.artcraft-launcher`), to workspace 6 with `silent` and
-`no_initial_focus` so windows opened by the build or agent do not switch the
-active workspace or take focus. Close them when they finish.
+interactive checks, set `CRAFT_TEST_WINDOW=1` on the launch. The app and the
+ArtCraft Launcher then use their `.test` window identities, which Hyprland sends
+to workspace 6 with `silent` and `no_initial_focus`; close those windows when
+the check finishes.
+
+Normal launches use `io.github.pewpil.chartcraft` and
+`ai.storyteller.artcraft-launcher` and stay on the workspace where the person
+opened them. Do not add persistent workspace rules for those identities.
 
 ## Parallel subagents
 

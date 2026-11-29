@@ -44,11 +44,19 @@ fn main() -> eframe::Result<()> {
         eprintln!("ChartCraft starting with {startup:?}");
     }
 
+    // Interactive build checks opt into a separate window identity. Normal launches
+    // keep the real app id, so the person's own window stays on their workspace.
+    let test_window = std::env::var_os("CRAFT_TEST_WINDOW").is_some();
+    let (title, app_id) = if test_window {
+        ("ChartCraft [test]", "io.github.pewpil.chartcraft.test")
+    } else {
+        ("ChartCraft", "io.github.pewpil.chartcraft")
+    };
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("ChartCraft")
+        .with_title(title)
         .with_inner_size([1440.0, 900.0])
         .with_min_inner_size([1000.0, 640.0])
-        .with_app_id("io.github.pewpil.chartcraft");
+        .with_app_id(app_id);
     if let Ok(icon) = eframe::icon_data::from_png_bytes(include_bytes!("../../../assets/icon.png")) {
         viewport = viewport.with_icon(std::sync::Arc::new(icon));
     }

@@ -30,6 +30,23 @@ cargo build --release -p artcraft-launcher
 ./target/release/artcraft-launcher
 ```
 
+For interactive checks, set `CRAFT_TEST_WINDOW=1` on the launcher. It then uses
+`ai.storyteller.artcraft-launcher.test`, which the local Hyprland rule sends to
+the scratch workspace; normal launches keep `ai.storyteller.artcraft-launcher`
+and stay on the current workspace. The same marker makes ChartCraft use its
+`.test` identity when the launcher starts it.
+
+The local launcher build carries this small change in `native_options`:
+
+```rust
+let test_window = std::env::var_os("CRAFT_TEST_WINDOW").is_some();
+let (title, app_id) = if test_window {
+    ("ArtCraft Launcher [test]", "ai.storyteller.artcraft-launcher.test")
+} else {
+    ("ArtCraft Launcher", APP_ID)
+};
+```
+
 The ChartCraft card appears with "BY PEWPIL". It shows **Coming soon** until a
 ChartCraft AppImage is found in `~/Applications` (or installed through the
 launcher). Build and install one with:
