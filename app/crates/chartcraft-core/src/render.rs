@@ -213,6 +213,7 @@ fn part_svg(id: &str, style: &Style, fill: &Fill, part: &geometry::ShapePart) ->
             style.stroke_width,
             dash_array(style.stroke_dash, style.stroke_width.max(1.0)),
         ),
+        PartRole::FillOnly => (fill_attr(id, fill), "none".to_string(), 0.0, "none".into()),
         PartRole::Tint => (
             color::mix_hex(&style.stroke, "#ffffff", 0.9),
             "none".to_string(),
@@ -720,8 +721,11 @@ mod tests {
     #[test]
     fn every_database_stroke_uses_the_authored_weight() {
         let svg = database_svg(5.0, "solid");
-        let widths = attribute_values(&svg, "stroke-width");
-        assert_eq!(widths.len(), 2, "the body and the top cap are both stroked");
+        let widths: Vec<&str> = attribute_values(&svg, "stroke-width")
+            .into_iter()
+            .filter(|width| *width != "0")
+            .collect();
+        assert_eq!(widths.len(), 2, "the cap and the side/bottom outline are stroked");
         assert!(
             widths.iter().all(|width| *width == "5"),
             "all database strokes should be 5 px, got {widths:?}"
@@ -731,8 +735,11 @@ mod tests {
     #[test]
     fn every_database_stroke_uses_the_authored_dash_style() {
         let svg = database_svg(5.0, "dashed");
-        let dashes = attribute_values(&svg, "stroke-dasharray");
-        assert_eq!(dashes.len(), 2, "the body and the top cap are both stroked");
+        let dashes: Vec<&str> = attribute_values(&svg, "stroke-dasharray")
+            .into_iter()
+            .filter(|dash| *dash != "none")
+            .collect();
+        assert_eq!(dashes.len(), 2, "the cap and the side/bottom outline are stroked");
         assert!(
             dashes.iter().all(|dash| *dash == "20,15"),
             "all database strokes should be dashed, got {dashes:?}"

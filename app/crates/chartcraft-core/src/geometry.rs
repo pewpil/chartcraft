@@ -14,6 +14,9 @@ pub enum PartRole {
     Main,
     /// Stroke only: dividers, detail lines, glyphs.
     Detail,
+    /// Filled with the object fill but never stroked, for shapes whose
+    /// fill and outline need to be separate paths.
+    FillOnly,
     /// A subtle tint of the line colour, used for header bands.
     Tint,
     /// Filled with the line colour, used for folds and dots.
@@ -52,6 +55,12 @@ impl ShapeGeometry {
     fn detail(&mut self, geom: PartGeom) {
         self.parts.push(ShapePart {
             role: PartRole::Detail,
+            geom,
+        });
+    }
+    fn fill_only(&mut self, geom: PartGeom) {
+        self.parts.push(ShapePart {
+            role: PartRole::FillOnly,
             geom,
         });
     }
@@ -395,22 +404,11 @@ pub fn shape_geometry(kind: &str, r: Rect, style: &Style) -> ShapeGeometry {
         }
         "cylinder" | "database" | "net_database" => {
             let ry = (r.h * 0.13).min(22.0);
-            let top = p(r.center().x, r.y + ry);
             let bottom = p(r.center().x, r.bottom() - ry);
-            let mut pts = Vec::new();
-            pts.push(p(r.x, r.y + ry));
-            pts.extend(arc_points(
-                top,
-                r.w / 2.0,
-                ry,
-                std::f64::consts::PI,
-                2.0 * std::f64::consts::PI,
-                18,
-            ));
-            pts.push(p(r.right(), r.bottom() - ry));
-            // The lower half must bow downwards. Angles 0..PI stay below the
-            // ellipse centre in screen coordinates (y grows downwards).
-            pts.extend(arc_points(
+            // Fill the body separately so its straight top edge is never
+            // stroked across the smooth cap.
+            let mut body = vec![p(r.x, r.y + ry), p(r.right(), r.y + ry)];
+            body.extend(arc_points(
                 bottom,
                 r.w / 2.0,
                 ry,
@@ -418,11 +416,26 @@ pub fn shape_geometry(kind: &str, r: Rect, style: &Style) -> ShapeGeometry {
                 std::f64::consts::PI,
                 18,
             ));
-            pts.push(p(r.x, r.y + ry));
-            g.main(PartGeom::Polygon { points: pts });
-            g.detail(PartGeom::Ellipse {
+            g.fill_only(PartGeom::Polygon { points: body });
+
+            // The cap is the only full ellipse: one smooth fill and stroke.
+            g.main(PartGeom::Ellipse {
                 rect: Rect::new(r.x, r.y, r.w, ry * 2.0),
             });
+
+            // Sides and the lower rim are an open path, so neither the cap's
+            // upper arc nor its front rim is painted twice.
+            let mut outline = vec![p(r.x, r.y + ry), p(r.x, r.bottom() - ry)];
+            outline.extend(arc_points(
+                bottom,
+                r.w / 2.0,
+                ry,
+                std::f64::consts::PI,
+                0.0,
+                18,
+            ));
+            outline.push(p(r.right(), r.y + ry));
+            g.detail(PartGeom::Polyline { points: outline });
             text = Some(Rect::new(r.x + 10.0, r.y + ry * 2.0 + 4.0, r.w - 20.0, r.h - ry * 2.0 - 12.0));
         }
         "cloud" | "net_cloud" => {
@@ -1401,6 +1414,28 @@ mod tests {
         assert_eq!(input, Rect::new(0.0, 78.0, 300.0, 44.0));
         let lifeline = fit_intrinsic_rect("seq_lifeline", Rect::new(0.0, 0.0, 200.0, 260.0));
         assert_eq!(lifeline, Rect::new(96.0, 0.0, 8.0, 260.0));
+    }
+
+    #[test]
+    fn cylinder_strokes_the_cap_and_outer_rim_once() {
+        let g = shape_geometry(
+            "database",
+            Rect::new(0.0, 0.0, 160.0, 200.0),
+            &Style::default(),
+        );
+        let stroked: Vec<&ShapePart> = g
+            .parts
+            .iter()
+            .filter(|part| matches!(part.role, PartRole::Main | PartRole::Detail))
+            .collect();
+        assert_eq!(stroked.len(), 2, "one cap and one side/bottom outline");
+        assert!(matches!(stroked[0].geom, PartGeom::Ellipse { .. }));
+        assert!(matches!(stroked[1].geom, PartGeom::Polyline { .. }));
+        assert!(
+            g.parts.iter().any(|part| part.role == PartRole::FillOnly
+                && matches!(part.geom, PartGeom::Polygon { .. })),
+            "the body fill must not add a second stroked polygon"
+        );
     }
 
     #[test]

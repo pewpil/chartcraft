@@ -426,20 +426,11 @@ fn service_card(
 fn cylinder(g: &mut ShapeGeometry, r: Rect, style: &Style) -> Rect {
     let _ = style;
     let ry = (r.h * 0.14).min(22.0).max(0.0);
-    let top = p(r.center().x, r.y + ry);
     let bottom = p(r.center().x, r.bottom() - ry);
-    let mut pts = Vec::new();
-    pts.push(p(r.x, r.y + ry));
-    pts.extend(arc_points(
-        top,
-        r.w / 2.0,
-        ry,
-        std::f64::consts::PI,
-        2.0 * std::f64::consts::PI,
-        18,
-    ));
-    pts.push(p(r.right(), r.bottom() - ry));
-    pts.extend(arc_points(
+    // Fill the body separately so its straight top edge is never stroked
+    // across the smooth cap.
+    let mut body = vec![p(r.x, r.y + ry), p(r.right(), r.y + ry)];
+    body.extend(arc_points(
         bottom,
         r.w / 2.0,
         ry,
@@ -447,13 +438,23 @@ fn cylinder(g: &mut ShapeGeometry, r: Rect, style: &Style) -> Rect {
         std::f64::consts::PI,
         18,
     ));
-    pts.push(p(r.x, r.y + ry));
-    polygon_part(g, PartRole::Main, pts);
+    polygon_part(g, PartRole::FillOnly, body);
     ellipse_part(
         g,
-        PartRole::Detail,
+        PartRole::Main,
         Rect::new(r.x, r.y, r.w, ry * 2.0),
     );
+    let mut outline = vec![p(r.x, r.y + ry), p(r.x, r.bottom() - ry)];
+    outline.extend(arc_points(
+        bottom,
+        r.w / 2.0,
+        ry,
+        std::f64::consts::PI,
+        0.0,
+        18,
+    ));
+    outline.push(p(r.right(), r.y + ry));
+    polyline_part(g, PartRole::Detail, outline);
     // Two rings make the database read as a stack of discs.
     for f in [0.38, 0.62] {
         let y = r.y + r.h * f;
@@ -802,14 +803,26 @@ pub fn shape_geometry_extra(kind: &str, r: Rect, style: &Style) -> Option<ShapeG
                 (r.h * 0.22).min(24.0),
             );
             let top_center = top.center().y;
-            let pts = vec![
-                p(r.x + 6.0, top_center),
-                p(r.right() - 6.0, top_center),
-                p(r.right() - 14.0, r.bottom() - 6.0),
-                p(r.x + 14.0, r.bottom() - 6.0),
-            ];
-            polygon_part(&mut g, PartRole::Main, pts);
+            // Keep the bucket fill off the stroked path so its straight top
+            // edge cannot cut across the ellipse.
+            polygon_part(
+                &mut g,
+                PartRole::FillOnly,
+                vec![
+                    p(r.x + 6.0, top_center),
+                    p(r.right() - 6.0, top_center),
+                    p(r.right() - 14.0, r.bottom() - 6.0),
+                    p(r.x + 14.0, r.bottom() - 6.0),
+                ],
+            );
             ellipse_part(&mut g, PartRole::Detail, top);
+            let body = vec![
+                p(r.x + 6.0, top_center),
+                p(r.x + 14.0, r.bottom() - 6.0),
+                p(r.right() - 14.0, r.bottom() - 6.0),
+                p(r.right() - 6.0, top_center),
+            ];
+            polyline_part(&mut g, PartRole::Detail, body);
             let mid = r.y + r.h * 0.54;
             line_part(
                 &mut g,

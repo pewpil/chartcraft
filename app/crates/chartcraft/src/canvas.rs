@@ -1584,6 +1584,7 @@ fn paint_geometry(
         let fill = match part.role {
             PartRole::Main => style.fill.clone(),
             PartRole::Detail => Fill::None,
+            PartRole::FillOnly => style.fill.clone(),
             PartRole::Tint => Fill::Solid {
                 color: chartcraft_core::color::mix_hex(&style.stroke, "#ffffff", 0.9),
             },
@@ -1596,7 +1597,7 @@ fn paint_geometry(
         };
         let stroke_width = match part.role {
             PartRole::Main | PartRole::Detail => style.stroke_width,
-            PartRole::Tint | PartRole::Accent | PartRole::Translucent => 0.0,
+            PartRole::Tint | PartRole::Accent | PartRole::Translucent | PartRole::FillOnly => 0.0,
         };
         let stroke_color = match part.role {
             PartRole::Main | PartRole::Detail => theme::color_f32(&style.stroke, opacity).1,
@@ -2227,6 +2228,7 @@ pub fn paint_shape_preview(painter: &egui::Painter, rect: Rect, kind: &str, t: &
         let role_fill = match part.role {
             PartRole::Main => fill.clone(),
             PartRole::Detail => Fill::None,
+            PartRole::FillOnly => fill.clone(),
             PartRole::Tint => Fill::solid(chartcraft_core::color::mix_hex(&theme::hex(t.text_dim), "#ffffff", 0.9)),
             PartRole::Accent => Fill::solid(theme::hex(t.text_dim)),
             PartRole::Translucent => Fill::solid(chartcraft_core::color::with_alpha(&fill.primary(), 0.34)),
@@ -2312,6 +2314,7 @@ fn paint_preview_node(painter: &egui::Painter, map: &Map, node: &Node) {
                 let (f, s) = match part.role {
                     PartRole::Main => (fill, Stroke::new(1.0, stroke)),
                     PartRole::Detail => (Color32::TRANSPARENT, Stroke::new(0.8, stroke)),
+                    PartRole::FillOnly => (fill, Stroke::NONE),
                     PartRole::Tint => (
                         theme::color(&chartcraft_core::color::mix_hex(&node.style.stroke, "#ffffff", 0.9)),
                         Stroke::NONE,
