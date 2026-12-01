@@ -81,6 +81,10 @@ Hyphenated and underscored flag names are equivalent: `--font-size 18` and
 `--font_size 18` both work, as do `--stroke-width`/`--stroke_width` and the
 other multi-word flags.
 
+Shape stroke widths use the same 0.5–10 px range as the editor; `0` removes
+the stroke. `--radius` is the independent corner-radius property, not part of
+the line style.
+
 ## Generic command
 
 ```sh

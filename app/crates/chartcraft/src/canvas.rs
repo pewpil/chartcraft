@@ -1595,8 +1595,7 @@ fn paint_geometry(
             },
         };
         let stroke_width = match part.role {
-            PartRole::Main => style.stroke_width,
-            PartRole::Detail => (style.stroke_width * 0.8).max(0.8),
+            PartRole::Main | PartRole::Detail => style.stroke_width,
             PartRole::Tint | PartRole::Accent | PartRole::Translucent => 0.0,
         };
         let stroke_color = match part.role {
@@ -1604,10 +1603,9 @@ fn paint_geometry(
             _ => Color32::TRANSPARENT,
         };
         let stroke = Stroke::new((stroke_width * map.zoom as f64) as f32, stroke_color);
-        let dash = if part.role == PartRole::Main {
-            style.stroke_dash
-        } else {
-            chartcraft_core::model::DashStyle::Solid
+        let dash = match part.role {
+            PartRole::Main | PartRole::Detail => style.stroke_dash,
+            _ => chartcraft_core::model::DashStyle::Solid,
         };
         paint_part(
             painter,
@@ -1644,7 +1642,9 @@ fn paint_part(
                 }
                 if stroke.width > 0.01 && stroke.color.a() > 0 {
                     if dash == chartcraft_core::model::DashStyle::Solid {
-                        painter.rect_stroke(r, CornerRadius::same((*radius * map.zoom as f64) as u8), stroke, StrokeKind::Inside);
+                        // Centre solid outlines like ellipses, polylines and the
+                        // SVG export, so changing weight never shifts an edge.
+                        painter.rect_stroke(r, CornerRadius::same((*radius * map.zoom as f64) as u8), stroke, StrokeKind::Middle);
                     } else {
                         let pts = rounded_perimeter(*rect, *radius, map);
                         dashed_polyline(painter, &pts, true, stroke, dash);

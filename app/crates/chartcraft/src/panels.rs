@@ -874,9 +874,14 @@ impl ChartCraftApp {
         ui.add_space(10.0);
         section_title(ui, &t, "CORNERS");
         let mut radius = node.style.radius as f32;
-        if ui.add(egui::DragValue::new(&mut radius).range(0.0..=200.0).speed(1.0).suffix(" px")).changed() {
-            self.run("shape.update", json!({"ids": self.selection, "radius": radius}));
-        }
+        ui.horizontal(|ui| {
+            ui.label(RichText::new("Radius").size(11.0).color(t.text_dim));
+            ui.push_id("shape-corner-radius", |ui| {
+                if ui.add(egui::DragValue::new(&mut radius).range(0.0..=200.0).speed(1.0).suffix(" px")).changed() {
+                    self.run("shape.update", json!({"ids": self.selection, "radius": radius}));
+                }
+            });
+        });
     }
 
     fn line_tab(&mut self, ui: &mut Ui) {
@@ -898,10 +903,14 @@ impl ChartCraftApp {
             let mut width = node.style.stroke_width as f32;
             ui.horizontal(|ui| {
                 ui.label(RichText::new("Weight").size(11.0).color(t.text_dim));
-                if ui.add(egui::DragValue::new(&mut width).range(0.0..=40.0).speed(0.1).suffix(" px")).changed() {
-                    self.run("shape.update", json!({"ids": self.selection, "stroke_width": width}));
-                }
+                ui.push_id("shape-line-weight", |ui| {
+                    if ui.add(egui::DragValue::new(&mut width).range(0.0..=10.0).speed(0.1).suffix(" px")).changed() {
+                        self.run("shape.update", json!({"ids": self.selection, "stroke_width": width}));
+                    }
+                });
             });
+            ui.add_space(6.0);
+            ui.label(RichText::new("Style").size(11.0).color(t.text_dim));
             let dash = dash_index(node.style.stroke_dash);
             let chosen = ui::segmented(ui, &t, ["Solid", "Dashed", "Dotted"], dash);
             if chosen != dash {

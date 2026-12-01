@@ -289,7 +289,11 @@ fn set_style_from(style: &mut Style, args: &Value) {
         style.stroke = v;
     }
     if let Some(v) = f_arg(args, "stroke_width").or_else(|| f_arg(args, "line_width")) {
-        style.stroke_width = v.max(0.0);
+        style.stroke_width = if v <= 0.0 {
+            0.0
+        } else {
+            (v.clamp(0.5, 10.0) * 10.0).round() / 10.0
+        };
     }
     if let Some(v) = s_arg(args, "stroke_dash").or_else(|| s_arg(args, "dash")) {
         style.stroke_dash = match v.to_ascii_lowercase().as_str() {
@@ -1915,6 +1919,36 @@ mod data_command_tests {
         execute(&mut doc, "shape.update", &json!({"id":id,"h":65.0})).expect("height edit");
         let node = doc.node(&id).expect("actor");
         assert!((node.w - 40.0).abs() < 1e-9 && (node.h - 65.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn line_weight_is_independent_of_corner_radius() {
+        let mut doc = Document::new("Style test");
+        let added = execute(
+            &mut doc,
+            "shape.add",
+            &json!({"kind":"rounded_rectangle","radius":24.0}),
+        )
+        .expect("add rounded rectangle");
+        let id = added["id"].as_str().unwrap().to_string();
+
+        execute(&mut doc, "shape.update", &json!({"id":id,"stroke_width":40.0}))
+            .expect("thick line");
+        let node = doc.node(&id).expect("shape");
+        assert_eq!(node.style.stroke_width, 10.0);
+        assert_eq!(node.style.radius, 24.0);
+
+        execute(&mut doc, "shape.update", &json!({"id":id,"stroke_width":0.2}))
+            .expect("thin line");
+        let node = doc.node(&id).expect("shape");
+        assert_eq!(node.style.stroke_width, 0.5);
+        assert_eq!(node.style.radius, 24.0);
+
+        execute(&mut doc, "shape.update", &json!({"id":id,"radius":8.0}))
+            .expect("corner radius");
+        let node = doc.node(&id).expect("shape");
+        assert_eq!(node.style.radius, 8.0);
+        assert_eq!(node.style.stroke_width, 0.5);
     }
 
     #[test]

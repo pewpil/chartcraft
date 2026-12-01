@@ -210,7 +210,7 @@ fn part_svg(id: &str, style: &Style, fill: &Fill, part: &geometry::ShapePart) ->
         PartRole::Detail => (
             "none".to_string(),
             style.stroke.clone(),
-            (style.stroke_width * 0.8).max(0.8),
+            style.stroke_width,
             dash_array(style.stroke_dash, style.stroke_width.max(1.0)),
         ),
         PartRole::Tint => (
@@ -677,5 +677,65 @@ pub fn export_file(
             std::fs::write(path, png).map_err(|e| e.to_string())
         }
         other => Err(format!("unsupported export format '{other}' (use png or svg)")),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn database_svg(stroke_width: f64, dash: &str) -> String {
+        let mut doc = Document::new("Line weight test");
+        crate::commands::execute(
+            &mut doc,
+            "shape.add",
+            &serde_json::json!({
+                "id": "db",
+                "kind": "database",
+                "x": 40.0,
+                "y": 40.0,
+                "w": 160.0,
+                "h": 200.0,
+                "text": "Data",
+                "fill": "#ffffff",
+                "stroke": "#20242b",
+                "stroke_width": stroke_width,
+                "stroke_dash": dash
+            }),
+        )
+        .expect("add database");
+        render_svg(&doc, &ExportOptions::default()).expect("render svg")
+    }
+
+    fn attribute_values<'a>(svg: &'a str, name: &str) -> Vec<&'a str> {
+        let prefix = format!("{name}=\"");
+        svg.match_indices(&prefix)
+            .map(|(start, _)| {
+                let rest = &svg[start + prefix.len()..];
+                rest.split('"').next().unwrap_or_default()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn every_database_stroke_uses_the_authored_weight() {
+        let svg = database_svg(5.0, "solid");
+        let widths = attribute_values(&svg, "stroke-width");
+        assert_eq!(widths.len(), 2, "the body and the top cap are both stroked");
+        assert!(
+            widths.iter().all(|width| *width == "5"),
+            "all database strokes should be 5 px, got {widths:?}"
+        );
+    }
+
+    #[test]
+    fn every_database_stroke_uses_the_authored_dash_style() {
+        let svg = database_svg(5.0, "dashed");
+        let dashes = attribute_values(&svg, "stroke-dasharray");
+        assert_eq!(dashes.len(), 2, "the body and the top cap are both stroked");
+        assert!(
+            dashes.iter().all(|dash| *dash == "20,15"),
+            "all database strokes should be dashed, got {dashes:?}"
+        );
     }
 }
